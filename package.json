@@ -8,8 +8,8 @@
     "demo": "node demo.js",
     "dre": "node dre.js"
   },
-  "author": "",
-  "license": "MIT",
+  "author": "Iranilton Ribas Caires (xlivemore)",
+  "license": "AGPL-3.0-only",
   "type": "commonjs",
   "dependencies": {
     "@stellar/stellar-sdk": "^17.5.0"

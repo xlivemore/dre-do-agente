@@ -69,6 +69,13 @@ The first prototype (XLM only) is kept in `exemplos/dre-xlm.js`.
 
 A business owner never looks only at expenses; they look at **profit**. As agents start running small businesses on their own, their owners need the same view: is this agent paying for itself or burning money?
 
+## License
+
+Copyright (C) 2026 Iranilton Ribas Caires.
+
+This project is free software under the **GNU Affero General Public License v3.0** (AGPL-3.0), see [LICENSE](LICENSE).
+You can use, study and change it, but if you distribute it or offer it as a network service, you must keep it open under the same license and credit the author.
+
 ## Author
 
 Iranilton Ribas Caires (Brazil) — electrician and automation technician learning to build with AI and blockchain. Built with the help of AI coding assistants.
