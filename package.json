@@ -6,12 +6,19 @@
   "scripts": {
     "setup": "node setup.js",
     "demo": "node demo.js",
-    "dre": "node dre.js"
+    "dre": "node dre.js",
+    "servidores": "node servidores.js",
+    "x402": "node cliente-x402.js"
   },
   "author": "Iranilton Ribas Caires (xlivemore)",
   "license": "AGPL-3.0-only",
   "type": "commonjs",
   "dependencies": {
-    "@stellar/stellar-sdk": "^17.5.0"
+    "@stellar/stellar-sdk": "^17.5.0",
+    "@x402/core": "^2.34.0",
+    "@x402/express": "^2.34.0",
+    "@x402/fetch": "^2.34.0",
+    "@x402/stellar": "^2.34.0",
+    "express": "^5.3.0"
   }
 }
