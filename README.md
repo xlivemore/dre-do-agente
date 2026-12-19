@@ -25,8 +25,8 @@ Built for **Stellar Hacks: Full Orbit** (DoraHacks, December 2026).
 | Real USDC payments on testnet: client → agent (revenue), agent → supplier (expense) | ✅ Working |
 | Income statement built from the agent's USDC payments read from Horizon | ✅ Working |
 | Only official Circle USDC is counted (fake "USDC" from other issuers is ignored) | ✅ Working |
-| Agent selling a report through x402 and buying data from a supplier through x402 | 🧪 Built, testing on testnet |
-| Income statement also counts x402 payments (Soroban token transfers) | 🧪 Built, testing on testnet |
+| Agent selling a report through x402 and buying data from a supplier through x402 | ✅ Working (tested on testnet) |
+| Income statement also counts x402 payments (Soroban token transfers) | ✅ Working (tested on testnet) |
 | Circuit breaker: before each payment, pause the agent if spending is above the limit **or** profit is negative, and ask the owner on the phone (Approve / Deny) | 🔜 Planned |
 | Web dashboard | 🔜 Planned |
 
