@@ -1,14 +1,15 @@
 {
   "name": "dre-do-agente",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Profit & Loss (DRE) for AI agents on Stellar",
+  "main": "dre.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "setup": "node setup.js",
+    "demo": "node demo.js",
+    "dre": "node dre.js"
   },
-  "keywords": [],
   "author": "",
-  "license": "ISC",
+  "license": "MIT",
   "type": "commonjs",
   "dependencies": {
     "@stellar/stellar-sdk": "^17.5.0"

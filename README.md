@@ -9,9 +9,9 @@ Existing tools show what an agent **spent**. None of the tools we found show whe
 **DRE do Agente** reads an agent's payments directly from the Stellar network and builds a simple income statement:
 
 ```
-RECEITA (revenue)   +50.00 XLM
-DESPESA (expenses)  -20.00 XLM
-LUCRO LIQUIDO       GANHO +30.00 XLM   (net profit)
+RECEITA (revenue)   +5.00 USDC
+DESPESA (expenses)  -2.00 USDC
+LUCRO LIQUIDO       GANHO +3.00 USDC   (net profit)
 ```
 
 Built for **Stellar Hacks: Full Orbit** (DoraHacks, December 2026).
@@ -20,10 +20,11 @@ Built for **Stellar Hacks: Full Orbit** (DoraHacks, December 2026).
 
 | Part | Status |
 |---|---|
-| Create test accounts (client, agent, supplier) on Stellar testnet | ✅ Working |
-| Real payments on testnet (client → agent, agent → supplier) | ✅ Working |
-| Read the agent's payment history from Horizon and compute revenue, expenses, net profit | ✅ Working |
-| Payments in USDC instead of XLM | 🔜 Planned |
+| Three test wallets (client, agent, supplier) on Stellar testnet, saved locally | ✅ Working |
+| USDC trustlines (Circle testnet USDC) set up automatically | ✅ Working |
+| Real USDC payments on testnet: client → agent (revenue), agent → supplier (expense) | ✅ Working |
+| Income statement built from the agent's USDC payments read from Horizon | ✅ Working |
+| Only official Circle USDC is counted (fake "USDC" from other issuers is ignored) | ✅ Working |
 | Agent paying for a real service through x402 | 🔜 Planned |
 | Owner approval on the phone when an expense is above the limit | 🔜 Planned |
 | Web dashboard | 🔜 Planned |
@@ -33,20 +34,36 @@ Built for **Stellar Hacks: Full Orbit** (DoraHacks, December 2026).
 Requirements: [Node.js](https://nodejs.org) 18 or newer.
 
 ```
-git clone <this repository>
+git clone https://github.com/xlivemore/dre-do-agente
 cd dre-do-agente
 npm install
-node dre.js
+node setup.js
 ```
 
-The script:
+`setup.js` creates three **testnet** wallets (saved in `carteiras.secret`, which never leaves your computer and is ignored by git), funds them with test XLM for network fees, and opens USDC trustlines.
 
-1. Creates three new accounts on Stellar **testnet** and funds them with Friendbot (test money, no real value).
-2. The client pays the agent 50 XLM ("venda relatorio" = report sale) → **revenue**.
-3. The agent pays the supplier 20 XLM ("compra dados" = data purchase) → **expense**.
-4. Reads the agent's payments from Horizon and prints the income statement.
+The first time, the client wallet needs test USDC. `setup.js` prints the client address: paste it in the [Circle Faucet](https://faucet.circle.com) (USDC, Stellar Testnet), then run `node setup.js` again.
 
-Every payment prints its **transaction hash**, which can be checked on a Stellar testnet explorer such as [stellar.expert](https://stellar.expert/explorer/testnet).
+Then:
+
+```
+node demo.js     # client pays the agent 5 USDC, agent pays the supplier 2 USDC, then prints the income statement
+node dre.js      # prints the income statement for the saved agent
+node dre.js G... # prints the income statement for any testnet address
+```
+
+Every payment prints a link to [stellar.expert](https://stellar.expert/explorer/testnet), so anyone can check it on the network.
+
+The first prototype (XLM only) is kept in `exemplos/dre-xlm.js`.
+
+## Project structure
+
+| File | What it does |
+|---|---|
+| `src/stellar.js` | Talks to Stellar testnet: wallets, trustlines, USDC payments |
+| `setup.js` | Creates and prepares the test wallets |
+| `demo.js` | Simulates a working day of the agent |
+| `dre.js` | Reads the agent's USDC payments and builds the income statement |
 
 ## Why it matters
 
