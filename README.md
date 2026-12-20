@@ -27,7 +27,7 @@ Built for **Stellar Hacks: Full Orbit** (DoraHacks, December 2026).
 | Only official Circle USDC is counted (fake "USDC" from other issuers is ignored) | ✅ Working |
 | Agent selling a report through x402 and buying data from a supplier through x402 | ✅ Working (tested on testnet) |
 | Income statement also counts x402 payments (Soroban token transfers) | ✅ Working (tested on testnet) |
-| Circuit breaker: before each payment, pause the agent if spending is above the limit **or** profit is negative, and ask the owner on the phone (Approve / Deny) | 🔜 Planned |
+| Circuit breaker: before each payment, pause the agent if spending is above the limit **or** profit would turn negative, and ask the owner on the phone (Approve / Deny) | 🧪 Built, testing on testnet |
 | Web dashboard | 🔜 Planned |
 
 ## How to run
@@ -73,6 +73,22 @@ node cliente-x402.js
 
 The client buys one report (0.10 USDC). The agent buys data (0.03 USDC). The income statement then shows `GANHO +0.07` from these x402 payments, marked `[x402]`. If the agent cannot deliver, it answers an error and the client is not charged.
 
+### Circuit breaker (approval on the phone)
+
+Before **every** payment the agent makes, the breaker reads the agent's income statement from the network. It stops the payment and asks the owner if:
+
+- the payment is above the limit per payment (default 0.05 USDC), or
+- today's spending would pass the daily limit (default 1.00 USDC), or
+- after paying, the agent's profit would be negative.
+
+`node servidores.js` prints a private link (with a secret key) for the approval page. Open it on your phone, on the same Wi-Fi as the computer. The page shows the payment, the reason, the agent's current profit, and two big buttons: **APROVAR** / **NEGAR**. No answer in 90 seconds counts as **NEGAR**. If the payment is denied, the agent answers an error and its client is not charged.
+
+To see it trip, run `node cliente-x402.js premium`: the agent then needs expensive data (0.50 USDC), which is above the limit.
+
+Limits can be changed with `LIMITE_POR_PAGAMENTO` and `LIMITE_DIA`.
+
+Honest note: this breaker runs inside the agent's own program, so it protects an agent that runs this code. A hard limit enforced by the wallet itself (Stellar smart accounts with spending limits) is a next step.
+
 Payments go through the public testnet facilitator `https://www.x402.org/facilitator`, which pays the network fee. To use another facilitator, set `X402_FACILITADOR`.
 
 Every payment prints a link to [stellar.expert](https://stellar.expert/explorer/testnet), so anyone can check it on the network.
@@ -89,6 +105,8 @@ The first prototype (XLM only) is kept in `exemplos/dre-xlm.js`.
 | `dre.js` | Reads the agent's USDC payments (normal and x402) and builds the income statement |
 | `src/x402.js` | x402 pieces: charge for a route, pay automatically when a route asks for payment |
 | `servidores.js` | Two paid services: supplier (data) and agent (reports) |
+| `src/disjuntor.js` | Circuit breaker: checks limits and profit before each payment |
+| `src/aprovacoes.js` | Phone approval page (Approve / Deny) |
 | `cliente-x402.js` | Client buys a report through x402, then prints the agent's income statement |
 
 ## Why it matters

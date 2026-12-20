@@ -17,11 +17,11 @@ async function lerMovimentosUSDC(endereco) {
   while (pagina.records.length) {
     for (const p of pagina.records) {
       if (p.type === "payment" && ehUSDC(p)) {
-        lista.push({ de: p.from, para: p.to, valor: parseFloat(p.amount), via: "pagamento", hash: p.transaction_hash });
+        lista.push({ de: p.from, para: p.to, valor: parseFloat(p.amount), via: "pagamento", hash: p.transaction_hash, quando: p.created_at });
       } else if (p.type === "invoke_host_function" && Array.isArray(p.asset_balance_changes)) {
         for (const m of p.asset_balance_changes) {
           if (m.type === "transfer" && ehUSDC(m) && (m.to === endereco || m.from === endereco)) {
-            lista.push({ de: m.from, para: m.to, valor: parseFloat(m.amount), via: "x402", hash: p.transaction_hash });
+            lista.push({ de: m.from, para: m.to, valor: parseFloat(m.amount), via: "x402", hash: p.transaction_hash, quando: p.created_at });
           }
         }
       }

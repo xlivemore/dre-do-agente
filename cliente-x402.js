@@ -13,7 +13,9 @@ const { mostrarDRE } = require("./dre");
 
   console.log("O cliente pede o relatorio ao agente (vai receber 402 e pagar 0,10 USDC)...");
   const { fetchPago } = fetchQuePaga(c.cliente);
-  const r = await fetchPago("http://localhost:3001/relatorio");
+  const premium = process.argv[2] === "premium";
+  if (premium) console.log("Pedido PREMIUM: o agente vai precisar comprar dados caros (0,50 USDC). O disjuntor deve desarmar.");
+  const r = await fetchPago("http://localhost:3001/relatorio" + (premium ? "?premium=1" : ""));
   if (!r.ok) return console.log("Nao deu certo. O agente respondeu " + r.status + ": " + await r.text());
 
   console.log("Relatorio recebido:", JSON.stringify(await r.json()));
