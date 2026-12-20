@@ -34,11 +34,18 @@ fornecedor.get("/dados-premium", (req, res) => {
 // ---------- Agente que vende relatorios ----------
 const agente = express();
 const { fetchPago, client } = fetchQuePaga(c.agente);
+const eventos = []; // ultimas decisoes do disjuntor, para o painel
+// Painel: http://localhost:3001  (le o DRE direto da rede e mostra o disjuntor ao vivo)
+agente.use(express.static(require("path").join(__dirname, "docs")));
+agente.get("/api/estado", (req, res) => {
+  res.json({ agente: c.agente.publicKey(), limites: LIMITES, pendentes: aprovacoes.quantosPendentes(), eventos });
+});
 // O disjuntor roda antes de CADA pagamento que o agente fizer.
 client.onBeforePaymentCreation(criarDisjuntor({
   endereco: c.agente.publicKey(),
   limites: LIMITES,
   perguntarDono: aprovacoes.perguntarDono,
+  aoEvento: (e) => { eventos.unshift(e); eventos.length = Math.min(eventos.length, 20); },
 }));
 aprovacoes.ligarRotas(agente);
 agente.use(cobrarPor({
@@ -76,6 +83,7 @@ fornecedor.listen(3002, (e) => {
 agente.listen(3001, (e) => {
   if (e) return portaOcupada(3001)(e);
   console.log("Agente no ar:     http://localhost:3001/relatorio (0,10 USDC)");
+  console.log("PAINEL do DRE:    http://localhost:3001  (abra no navegador do notebook)");
   console.log("\nDisjuntor: limite " + LIMITES.porPagamento.toFixed(2) + " por pagamento, " + LIMITES.porDia.toFixed(2) + " por dia, e nunca deixar o lucro negativo.");
   console.log("Aprovacoes no CELULAR (mesmo Wi-Fi), abra um destes links:");
   for (const l of aprovacoes.enderecosLocais(3001)) console.log("  " + l);

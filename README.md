@@ -28,7 +28,7 @@ Built for **Stellar Hacks: Full Orbit** (DoraHacks, December 2026).
 | Agent selling a report through x402 and buying data from a supplier through x402 | ✅ Working (tested on testnet) |
 | Income statement also counts x402 payments (Soroban token transfers) | ✅ Working (tested on testnet) |
 | Circuit breaker: before each payment, pause the agent if spending is above the limit **or** profit would turn negative, and ask the owner on the phone (Approve / Deny) | ✅ Working (tested on testnet: approve, deny and no answer) |
-| Web dashboard | 🔜 Planned |
+| Web dashboard: totals, income statement per day, margin %, x402 tags, paste any address, live circuit breaker | 🧪 Built, testing |
 
 ## How to run
 
@@ -73,6 +73,12 @@ node cliente-x402.js
 
 The client buys one report (0.10 USDC). The agent buys data (0.03 USDC). The income statement then shows `GANHO +0.07` from these x402 payments, marked `[x402]`. If the agent cannot deliver, it answers an error and the client is not charged.
 
+### Dashboard
+
+With `node servidores.js` running, open **http://localhost:3001** on the computer. It shows the agent's revenue, expenses, net profit, margin %, the income statement **per day**, the statement (x402 payments are tagged) and the circuit breaker live.
+
+The same page works with no setup: it reads the network straight from the browser, so it can be published on GitHub Pages (Settings → Pages → branch `main`, folder `/docs`). Paste any Stellar testnet address to see its income statement, or link to `?a=G...`.
+
 ### Circuit breaker (approval on the phone)
 
 Before **every** payment the agent makes, the breaker reads the agent's income statement from the network. It stops the payment and asks the owner if:
@@ -105,6 +111,7 @@ The first prototype (XLM only) is kept in `exemplos/dre-xlm.js`.
 | `dre.js` | Reads the agent's USDC payments (normal and x402) and builds the income statement |
 | `src/x402.js` | x402 pieces: charge for a route, pay automatically when a route asks for payment |
 | `servidores.js` | Two paid services: supplier (data) and agent (reports) |
+| `docs/index.html` | Dashboard (reads Horizon from the browser; also served by `servidores.js`) |
 | `src/disjuntor.js` | Circuit breaker: checks limits and profit before each payment |
 | `src/aprovacoes.js` | Phone approval page (Approve / Deny) |
 | `cliente-x402.js` | Client buys a report through x402, then prints the agent's income statement |

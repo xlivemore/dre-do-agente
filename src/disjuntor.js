@@ -40,7 +40,8 @@ function verificar(sit, valor, limites) {
 
 // Cria o gancho que o x402 chama antes de cada pagamento.
 // perguntarDono({ valor, para, motivos, sit }) -> Promise<boolean>
-function criarDisjuntor({ endereco, limites, perguntarDono, lerMovimentos = lerMovimentosUSDC }) {
+// aoEvento(evento) e opcional: avisa o painel do que o disjuntor decidiu.
+function criarDisjuntor({ endereco, limites, perguntarDono, lerMovimentos = lerMovimentosUSDC, aoEvento = () => {} }) {
   return async ({ selectedRequirements: req }) => {
     const valor = Number(req.amount) / DECIMAIS_USDC;
     const sit = situacao(await lerMovimentos(endereco), endereco);
@@ -48,15 +49,18 @@ function criarDisjuntor({ endereco, limites, perguntarDono, lerMovimentos = lerM
     const lucroTxt = (sit.lucro >= 0 ? "GANHO +" : "PERDA -") + Math.abs(sit.lucro).toFixed(2);
     if (motivos.length === 0) {
       console.log("[disjuntor] OK: pagar " + valor.toFixed(2) + " USDC (lucro atual " + lucroTxt + ")");
+      aoEvento({ quando: new Date().toISOString(), valor, resultado: "PAGOU", motivos: [] });
       return;
     }
     console.log("[disjuntor] DESARMOU: " + motivos.join("; "));
     const aprovado = await perguntarDono({ valor, para: req.payTo, motivos, lucroTxt });
     if (aprovado) {
       console.log("[disjuntor] Dono APROVOU. Pagamento liberado.");
+      aoEvento({ quando: new Date().toISOString(), valor, resultado: "APROVADO PELO DONO", motivos });
       return;
     }
     console.log("[disjuntor] Pagamento BLOQUEADO (dono negou ou nao respondeu).");
+    aoEvento({ quando: new Date().toISOString(), valor, resultado: "BLOQUEADO", motivos });
     return { abort: true, reason: "disjuntor: " + motivos.join("; ") };
   };
 }

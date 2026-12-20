@@ -63,4 +63,6 @@ function ligarRotas(app) {
   });
 }
 
-module.exports = { perguntarDono, ligarRotas, enderecosLocais };
+const quantosPendentes = () => pendentes.size;
+
+module.exports = { perguntarDono, ligarRotas, enderecosLocais, quantosPendentes };
