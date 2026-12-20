@@ -27,7 +27,7 @@ Built for **Stellar Hacks: Full Orbit** (DoraHacks, December 2026).
 | Only official Circle USDC is counted (fake "USDC" from other issuers is ignored) | ✅ Working |
 | Agent selling a report through x402 and buying data from a supplier through x402 | ✅ Working (tested on testnet) |
 | Income statement also counts x402 payments (Soroban token transfers) | ✅ Working (tested on testnet) |
-| Circuit breaker: before each payment, pause the agent if spending is above the limit **or** profit would turn negative, and ask the owner on the phone (Approve / Deny) | 🧪 Built, testing on testnet |
+| Circuit breaker: before each payment, pause the agent if spending is above the limit **or** profit would turn negative, and ask the owner on the phone (Approve / Deny) | ✅ Working (tested on testnet: approve, deny and no answer) |
 | Web dashboard | 🔜 Planned |
 
 ## How to run
