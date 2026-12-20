@@ -75,7 +75,7 @@ The client buys one report (0.10 USDC). The agent buys data (0.03 USDC). The inc
 
 ### Dashboard
 
-With `node servidores.js` running, open **http://localhost:3001** on the computer. It shows the agent's revenue, expenses, net profit, margin %, the income statement **per day**, the statement (x402 payments are tagged) and the circuit breaker live.
+With `node servidores.js` running, open **http://localhost:3001** on the computer. It shows the agent's revenue, expenses, net profit, margin %, a **cumulative profit chart**, **where the money went** and **where revenue came from**, the income statement **per day**, the statement (x402 payments are tagged) and the circuit breaker live. Locally, the chart marks purchases **approved by the owner** (yellow) and payments **blocked by the breaker** (red ✕), so a human decision is never confused with an agent mistake. The phone approval also shows the impact: "if you approve, today's profit goes from X to Y".
 
 The same page works with no setup: it reads the network straight from the browser, so it can be published on GitHub Pages (Settings → Pages → branch `main`, folder `/docs`). Paste any Stellar testnet address to see its income statement, or link to `?a=G...`.
 

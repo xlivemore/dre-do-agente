@@ -34,6 +34,14 @@
   .evento { padding:10px 12px; border-radius:10px; background:var(--card); border:1px solid var(--borda); margin-bottom:8px; font-size:14px }
   .nota { color:var(--fraco); font-size:12px; margin-top:24px }
   .tabela { overflow-x:auto }
+  .grafico { background:var(--card); border:1px solid var(--borda); border-radius:14px; padding:12px }
+  .grafico svg { width:100%; height:auto; display:block }
+  .legenda { color:var(--fraco); font-size:12px; margin-top:6px }
+  .lista { list-style:none; padding:0; margin:8px 0 0 }
+  .lista li { display:flex; justify-content:space-between; gap:8px; padding:6px 0; border-bottom:1px solid var(--borda); font-size:14px }
+  .lista li:last-child { border-bottom:0 }
+  .tag.dono { background:#3a2a00; color:#ffd166 }
+  .fraco { color:var(--fraco) }
 </style>
 </head>
 <body>
@@ -66,6 +74,15 @@
       <div class="card"><div class="rotulo">Margem</div><div class="valor" id="margem">—</div></div>
     </div>
 
+    <h2>Lucro acumulado</h2>
+    <div class="grafico"><div id="grafico"></div>
+      <div class="legenda" id="legenda-grafico">Cada ponto é um pagamento. Verde = acima de zero, vermelho = abaixo.</div></div>
+
+    <div class="cards" style="margin-top:20px">
+      <div class="card"><div class="rotulo">Para onde foi o dinheiro</div><ul class="lista" id="destinos"></ul></div>
+      <div class="card"><div class="rotulo">De onde veio a receita</div><ul class="lista" id="origens"></ul></div>
+    </div>
+
     <h2>DRE por dia</h2>
     <div class="tabela"><table>
       <thead><tr><th>Dia</th><th>Receita</th><th>Despesa</th><th>Lucro líquido</th><th>Margem</th><th></th></tr></thead>
@@ -89,6 +106,9 @@ const $ = (id) => document.getElementById(id);
 const curto = (g) => g.slice(0, 6) + "..." + g.slice(-4);
 const ehUSDC = (x) => x.asset_code === USDC.code && x.asset_issuer === USDC.issuer;
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+let eventosDJ = [];      // decisoes do disjuntor (so no modo local)
+let ultimo = null;       // ultimo endereco/movimentos carregados
 
 // GANHO +x / PERDA -x, sem depender do sinal de menos
 const dinheiro = (v) => (v >= 0 ? "GANHO +" : "PERDA -") + Math.abs(v).toFixed(2);
@@ -120,7 +140,59 @@ async function lerMovimentos(endereco) {
   return lista;
 }
 
+// Ranking de quem recebeu (ou pagou) mais USDC, com a % de cada um.
+function ranking(movs, campo, total) {
+  const soma = {};
+  for (const m of movs) soma[m[campo]] = (soma[m[campo]] || 0) + m.valor;
+  const linhas = Object.entries(soma).sort((a, b) => b[1] - a[1]).slice(0, 3);
+  if (!linhas.length) return "<li>Nada ainda.</li>";
+  return linhas.map(([end, v]) => `<li><span>${esc(curto(end))}</span><span>${v.toFixed(2)} USDC · ${total > 0 ? Math.round((v / total) * 100) : 0}%</span></li>`).join("");
+}
+
+// Compra que o dono aprovou no celular: mesmo valor e destino, ate 3 min depois da aprovacao.
+function autorizadaPeloDono(m) {
+  return eventosDJ.some((ev) => ev.resultado === "APROVADO PELO DONO" && ev.para === m.para &&
+    Math.abs(ev.valor - m.valor) < 1e-6 && Math.abs(new Date(m.quando) - new Date(ev.quando)) < 180000);
+}
+
+// Grafico SVG do lucro acumulado (sem biblioteca externa).
+function grafico(endereco, movs) {
+  if (!movs.length) { $("grafico").innerHTML = '<p class="legenda">Sem movimentos.</p>'; return; }
+  const W = 640, H = 220, M = { e: 46, d: 12, c: 14, b: 26 };
+  let acc = 0;
+  const pts = [{ y: 0, m: null }].concat(movs.map((m) => { acc += m.para === endereco ? m.valor : -m.valor; return { y: acc, m }; }));
+  const ys = pts.map((p) => p.y), min = Math.min(0, ...ys), max = Math.max(0, ...ys), faixa = (max - min) || 1;
+  const X = (i) => M.e + (i / (pts.length - 1)) * (W - M.e - M.d);
+  const Y = (v) => M.c + (1 - (v - min) / faixa) * (H - M.c - M.b);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Lucro acumulado">`;
+  s += `<line x1="${M.e}" x2="${W - M.d}" y1="${Y(0)}" y2="${Y(0)}" stroke="#555" stroke-dasharray="4 4"/>`;
+  s += `<text x="${M.e - 6}" y="${Y(0) + 4}" fill="#9aa0a6" font-size="11" text-anchor="end">0</text>`;
+  s += `<text x="${M.e - 6}" y="${Y(max) + 4}" fill="#9aa0a6" font-size="11" text-anchor="end">${max.toFixed(2)}</text>`;
+  if (min < 0) s += `<text x="${M.e - 6}" y="${Y(min) + 4}" fill="#9aa0a6" font-size="11" text-anchor="end">${min.toFixed(2)}</text>`;
+  let diaAnterior = "";
+  pts.forEach((p, i) => {
+    if (i > 0) {
+      const cor = p.y >= 0 ? "#2ecc71" : "#ff5a5a";
+      s += `<line x1="${X(i - 1)}" y1="${Y(pts[i - 1].y)}" x2="${X(i)}" y2="${Y(p.y)}" stroke="${cor}" stroke-width="2.5"/>`;
+      const dono = p.m && p.m.para !== endereco && autorizadaPeloDono(p.m);
+      s += `<circle cx="${X(i)}" cy="${Y(p.y)}" r="${dono ? 6 : 3}" fill="${dono ? "#f4b400" : cor}"><title>${p.m.para === endereco ? "+" : "-"}${p.m.valor.toFixed(2)} · ${esc(p.m.quando.slice(0, 16).replace("T", " "))}${dono ? " · autorizado pelo dono" : ""}</title></circle>`;
+      const dia = p.m.quando.slice(5, 10);
+      if (dia !== diaAnterior) { s += `<text x="${X(i)}" y="${H - 8}" fill="#9aa0a6" font-size="11" text-anchor="middle">${dia.split("-").reverse().join("/")}</text>`; diaAnterior = dia; }
+    }
+  });
+  // Bloqueios do disjuntor: nao geram transacao, entao marcamos um X no momento em que aconteceram.
+  for (const ev of eventosDJ.filter((e) => e.resultado === "BLOQUEADO")) {
+    let i = 0; while (i + 1 < pts.length && pts[i + 1].m.quando <= ev.quando) i++;
+    const x = X(i), y = Y(pts[i].y) - 12;
+    s += `<g stroke="#ff5a5a" stroke-width="3"><line x1="${x - 6}" y1="${y - 6}" x2="${x + 6}" y2="${y + 6}"/><line x1="${x - 6}" y1="${y + 6}" x2="${x + 6}" y2="${y - 6}"/></g><title>Bloqueado pelo disjuntor: ${ev.valor.toFixed(2)} USDC</title>`;
+  }
+  $("grafico").innerHTML = s + "</svg>";
+  $("legenda-grafico").innerHTML = "Cada ponto é um pagamento. Verde = acima de zero, vermelho = abaixo." +
+    (eventosDJ.length ? ' <span class="amarelo">● amarelo = compra autorizada pelo dono</span> · <span class="vermelho">✕ = bloqueado pelo disjuntor</span>' : "");
+}
+
 function montar(endereco, movs) {
+  ultimo = { endereco, movs };
   let receita = 0, despesa = 0;
   const dias = {};
   const linhas = [];
@@ -140,6 +212,10 @@ function montar(endereco, movs) {
   $("card-lucro").className = "card destaque " + (lucro >= 0 ? "verde" : "vermelho");
   $("margem").textContent = margem(lucro, receita);
 
+  grafico(endereco, movs);
+  $("destinos").innerHTML = ranking(movs.filter((m) => m.de === endereco), "para", despesa);
+  $("origens").innerHTML = ranking(movs.filter((m) => m.para === endereco), "de", receita);
+
   const maior = Math.max(0.0001, ...Object.values(dias).map((d) => Math.abs(d.receita - d.despesa)));
   $("dias").innerHTML = Object.entries(dias).sort((a, b) => b[0].localeCompare(a[0])).map(([dia, d]) => {
     const l = d.receita - d.despesa, cor = l >= 0 ? "verde" : "vermelho";
@@ -151,7 +227,7 @@ function montar(endereco, movs) {
 
   $("extrato").innerHTML = linhas.reverse().map((m) => `<tr>
       <td>${esc(m.quando.replace("T", " ").slice(0, 16))}</td>
-      <td class="${m.entra ? "verde" : "vermelho"}">${m.entra ? "RECEITA" : "DESPESA"}${m.via === "x402" ? '<span class="tag">x402</span>' : ""}</td>
+      <td class="${m.entra ? "verde" : "vermelho"}">${m.entra ? "RECEITA" : "DESPESA"}${m.via === "x402" ? '<span class="tag">x402</span>' : ""}${!m.entra && autorizadaPeloDono(m) ? '<span class="tag dono">autorizado pelo dono</span>' : ""}</td>
       <td class="${m.entra ? "verde" : "vermelho"}">${m.entra ? "+" : "-"}${m.valor.toFixed(2)}</td>
       <td>${m.entra ? "de " : "para "}${esc(curto(m.entra ? m.de : m.para))}</td>
       <td><a href="https://stellar.expert/explorer/testnet/tx/${esc(m.hash)}" target="_blank" rel="noopener">ver</a></td></tr>`).join("")
@@ -176,6 +252,9 @@ async function atualizarDisjuntor() {
     const r = await fetch("api/estado");
     if (!r.ok) return false;
     const e = await r.json();
+    const mudou = e.eventos.length !== eventosDJ.length || (e.eventos[0] && eventosDJ[0] && e.eventos[0].quando !== eventosDJ[0].quando);
+    eventosDJ = e.eventos;
+    if (mudou && ultimo) carregar(ultimo.endereco);
     $("disjuntor").style.display = "block";
     $("dj-lp").textContent = e.limites.porPagamento.toFixed(2);
     $("dj-ld").textContent = e.limites.porDia.toFixed(2);
@@ -184,7 +263,8 @@ async function atualizarDisjuntor() {
     $("dj-eventos").innerHTML = e.eventos.slice(0, 6).map((ev) => {
       const cor = ev.resultado === "BLOQUEADO" ? "vermelho" : ev.resultado === "PAGOU" ? "verde" : "amarelo";
       return `<div class="evento"><b class="${cor}">${esc(ev.resultado)}</b> — pagamento de ${ev.valor.toFixed(2)} USDC · ${esc(ev.quando.slice(11, 19))} UTC
-        ${ev.motivos.length ? "<br><span class='amarelo'>" + ev.motivos.map(esc).join("; ") + "</span>" : ""}</div>`;
+        ${ev.motivos.length ? "<br><span class='amarelo'>" + ev.motivos.map(esc).join("; ") + "</span>" : ""}
+        ${ev.impacto ? "<br><span class='fraco'>" + esc(ev.impacto) + "</span>" : ""}</div>`;
     }).join("") || '<div class="evento">Nenhum pagamento do agente ainda.</div>';
     return e.agente;
   } catch { return false; }

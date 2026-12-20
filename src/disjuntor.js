@@ -15,15 +15,15 @@ function hojeUTC(data) {
 
 // Calcula a situacao do agente a partir do extrato.
 function situacao(movimentos, endereco) {
-  let receita = 0, despesa = 0, gastoHoje = 0;
+  let receita = 0, despesa = 0, gastoHoje = 0, receitaHoje = 0;
   for (const m of movimentos) {
-    if (m.para === endereco) receita += m.valor;
+    if (m.para === endereco) { receita += m.valor; if (m.quando && hojeUTC(m.quando)) receitaHoje += m.valor; }
     else if (m.de === endereco) {
       despesa += m.valor;
       if (m.quando && hojeUTC(m.quando)) gastoHoje += m.valor;
     }
   }
-  return { receita, despesa, lucro: receita - despesa, gastoHoje };
+  return { receita, despesa, lucro: receita - despesa, gastoHoje, lucroHoje: receitaHoje - gastoHoje };
 }
 
 // Decide se o pagamento passa direto ou precisa do dono. Funcao pura (facil de testar).
@@ -46,21 +46,25 @@ function criarDisjuntor({ endereco, limites, perguntarDono, lerMovimentos = lerM
     const valor = Number(req.amount) / DECIMAIS_USDC;
     const sit = situacao(await lerMovimentos(endereco), endereco);
     const motivos = verificar(sit, valor, limites);
-    const lucroTxt = (sit.lucro >= 0 ? "GANHO +" : "PERDA -") + Math.abs(sit.lucro).toFixed(2);
+    const txt = (v) => (v >= 0 ? "GANHO +" : "PERDA -") + Math.abs(v).toFixed(2);
+    const lucroTxt = txt(sit.lucro);
+    // So informacao (nao e regra): o agente paga o fornecedor antes de receber do cliente,
+    // entao o dia pode ficar negativo por alguns segundos em toda venda normal.
+    const impacto = "Se aprovar, o lucro de hoje vai de " + txt(sit.lucroHoje) + " para " + txt(sit.lucroHoje - valor) + " USDC";
     if (motivos.length === 0) {
       console.log("[disjuntor] OK: pagar " + valor.toFixed(2) + " USDC (lucro atual " + lucroTxt + ")");
-      aoEvento({ quando: new Date().toISOString(), valor, resultado: "PAGOU", motivos: [] });
+      aoEvento({ quando: new Date().toISOString(), valor, resultado: "PAGOU", motivos: [], para: req.payTo });
       return;
     }
     console.log("[disjuntor] DESARMOU: " + motivos.join("; "));
-    const aprovado = await perguntarDono({ valor, para: req.payTo, motivos, lucroTxt });
+    const aprovado = await perguntarDono({ valor, para: req.payTo, motivos, lucroTxt, impacto });
     if (aprovado) {
       console.log("[disjuntor] Dono APROVOU. Pagamento liberado.");
-      aoEvento({ quando: new Date().toISOString(), valor, resultado: "APROVADO PELO DONO", motivos });
+      aoEvento({ quando: new Date().toISOString(), valor, resultado: "APROVADO PELO DONO", motivos, impacto, para: req.payTo });
       return;
     }
     console.log("[disjuntor] Pagamento BLOQUEADO (dono negou ou nao respondeu).");
-    aoEvento({ quando: new Date().toISOString(), valor, resultado: "BLOQUEADO", motivos });
+    aoEvento({ quando: new Date().toISOString(), valor, resultado: "BLOQUEADO", motivos, impacto, para: req.payTo });
     return { abort: true, reason: "disjuntor: " + motivos.join("; ") };
   };
 }

@@ -33,6 +33,7 @@ function pagina() {
       <div class="valor">Pagar ${p.valor.toFixed(2)} USDC</div>
       <div class="para">para ${esc(p.para.slice(0, 6))}...${esc(p.para.slice(-4))}</div>
       <div class="lucro">Lucro atual do agente: <b>${esc(p.lucroTxt)}</b></div>
+      ${p.impacto ? `<div class="impacto">${esc(p.impacto)}</div>` : ""}
       <ul>${p.motivos.map(m => "<li>" + esc(m) + "</li>").join("")}</ul>
       <form method="post" action="/aprovar/${id}/sim?k=${CHAVE}"><button class="sim">APROVAR</button></form>
       <form method="post" action="/aprovar/${id}/nao?k=${CHAVE}"><button class="nao">NEGAR</button></form>
@@ -44,7 +45,7 @@ function pagina() {
 h1{font-size:20px}.card{background:#1d1d1d;border:2px solid #e0a000;border-radius:12px;padding:16px;margin-bottom:16px}
 .valor{font-size:26px;font-weight:700}.para{color:#aaa;margin:4px 0 10px}ul{padding-left:18px;color:#ffcc66}
 button{width:100%;font-size:22px;font-weight:700;padding:16px;border:0;border-radius:10px;margin-top:10px;color:#fff}
-.sim{background:#1f9d55}.nao{background:#d63333}.vazio{color:#8c8;font-size:18px}</style></head>
+.sim{background:#1f9d55}.nao{background:#d63333}.vazio{color:#8c8;font-size:18px}.impacto{background:#3a2a00;color:#ffd166;border-radius:8px;padding:10px;margin-top:10px;font-weight:700}</style></head>
 <body><h1>Disjuntor do agente</h1>${itens || '<p class="vazio">Nenhum pagamento esperando. O agente esta operando normal.</p>'}</body></html>`;
 }
 
