@@ -61,11 +61,23 @@ agente.get("/relatorio", async (req, res) => {
   }
 });
 
-fornecedor.listen(3002, () => console.log("Fornecedor no ar: http://localhost:3002/dados (0,03 USDC)"));
-agente.listen(3001, () => {
+// Se a porta estiver ocupada (servidor antigo ainda ligado), avisa e sai.
+function portaOcupada(porta) {
+  return (e) => {
+    if (e && e.code === "EADDRINUSE") console.log("ERRO: a porta " + porta + " esta ocupada. Feche o servidor antigo (no PowerShell: Stop-Process -Name node) e rode de novo.");
+    else if (e) console.log("ERRO ao ligar a porta " + porta + ": " + e.message);
+    process.exit(1);
+  };
+}
+fornecedor.listen(3002, (e) => {
+  if (e) return portaOcupada(3002)(e);
+  console.log("Fornecedor no ar: http://localhost:3002/dados (0,03 USDC)");
+}).on("error", portaOcupada(3002));
+agente.listen(3001, (e) => {
+  if (e) return portaOcupada(3001)(e);
   console.log("Agente no ar:     http://localhost:3001/relatorio (0,10 USDC)");
   console.log("\nDisjuntor: limite " + LIMITES.porPagamento.toFixed(2) + " por pagamento, " + LIMITES.porDia.toFixed(2) + " por dia, e nunca deixar o lucro negativo.");
   console.log("Aprovacoes no CELULAR (mesmo Wi-Fi), abra um destes links:");
   for (const l of aprovacoes.enderecosLocais(3001)) console.log("  " + l);
   console.log("\nAgora abra OUTRO terminal e rode: node cliente-x402.js   (ou: node cliente-x402.js premium)");
-});
+}).on("error", portaOcupada(3001));
