@@ -199,3 +199,20 @@ test("Margem da venda passa por dentro do x402Client oficial (o pagamento bloque
   assert.equal(gerados, 1);
   assert.match(motivo, /a venda de 0.10 ficaria no prejuizo/);
 });
+
+test("Reserva: some quando o pagamento aparece no extrato (nao conta em dobro)", async () => {
+  // Gasto de hoje 0.90, limite do dia 1.00. Paga 0.05: reserva 0.05.
+  const extrato = [{ de: CL, para: AG, valor: 5, quando: hoje }, { de: AG, para: FO, valor: 0.90, quando: hoje }];
+  let perguntas = 0;
+  const hook = criarDisjuntor({
+    endereco: AG, limites: { porPagamento: 1, porDia: 1 },
+    perguntarDono: async () => { perguntas++; return false; },
+    lerMovimentos: async () => extrato,
+  });
+  const req = { selectedRequirements: { amount: "500000", payTo: FO } };
+  assert.equal(await hook(req), undefined); // 0.90 + 0.05 = 0.95: passa
+  // O pagamento chega ao extrato. Sem a correcao, contaria 0.90 + 0.05 (extrato) + 0.05 (reserva) + 0.05 = 1.05.
+  extrato.push({ de: AG, para: FO, valor: 0.05, quando: new Date().toISOString() });
+  assert.equal(await hook(req), undefined, "0.95 + 0.05 = 1.00: ainda cabe no limite");
+  assert.equal(perguntas, 0);
+});

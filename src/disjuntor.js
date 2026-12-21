@@ -19,8 +19,10 @@ function comVenda(receita, fn) {
 
 // Pagamento liberado leva alguns segundos para aparecer no extrato da rede.
 // Ate la, o valor fica "reservado" e entra na conta, para dois pagamentos
-// ao mesmo tempo nao passarem pela mesma checagem.
-const RESERVA_MS = 60 * 1000;
+// ao mesmo tempo nao passarem pela mesma checagem. A reserva sai assim que o
+// pagamento aparece no extrato (mesmo valor e destino), para nao contar em dobro;
+// RESERVA_MS e so o prazo maximo, caso o pagamento nunca chegue a acontecer.
+const RESERVA_MS = 5 * 60 * 1000;
 
 const DECIMAIS_USDC = 1e7; // USDC na Stellar tem 7 casas
 
@@ -62,7 +64,19 @@ function verificar(sit, valor, limites, venda) {
 function criarDisjuntor({ endereco, limites, perguntarDono, lerMovimentos = lerMovimentosUSDC, aoEvento = () => {} }) {
   let reservas = [];             // pagamentos liberados que talvez ainda nao estejam no extrato
   let fila = Promise.resolve();  // uma checagem por vez (evita corrida entre pagamentos)
-  const reservado = () => { const agora = Date.now(); reservas = reservas.filter((r) => r.ate > agora); return reservas.reduce((s, r) => s + r.valor, 0); };
+  // Tira as reservas vencidas e as que ja aparecem no extrato; devolve o total ainda reservado.
+  const reservado = (movimentos) => {
+    const agora = Date.now();
+    const usados = new Set();
+    reservas = reservas.filter((r) => {
+      if (r.ate <= agora) return false;
+      const i = movimentos.findIndex((m, k) => !usados.has(k) && m.de === endereco && m.para === r.para &&
+        Math.abs(m.valor - r.valor) < 1e-7 && m.quando && new Date(m.quando).getTime() >= r.desde - 5000);
+      if (i >= 0) { usados.add(i); return false; } // ja esta no extrato: nao contar de novo
+      return true;
+    });
+    return reservas.reduce((s, r) => s + r.valor, 0);
+  };
 
   return async ({ selectedRequirements: req }) => {
     const valor = Number(req.amount) / DECIMAIS_USDC;
@@ -70,11 +84,12 @@ function criarDisjuntor({ endereco, limites, perguntarDono, lerMovimentos = lerM
     const txt = (v) => (v >= 0 ? "GANHO +" : "PERDA -") + Math.abs(v).toFixed(2);
     // 1) Checagem + reserva, um pagamento por vez.
     const checagem = fila.then(async () => {
-      const sit = situacao(await lerMovimentos(endereco), endereco);
-      const r = reservado();
+      const movimentos = await lerMovimentos(endereco);
+      const sit = situacao(movimentos, endereco);
+      const r = reservado(movimentos);
       sit.gastoHoje += r; sit.lucro -= r; sit.lucroHoje -= r;
       const motivos = verificar(sit, valor, limites, venda);
-      const reserva = { valor, ate: Date.now() + RESERVA_MS };
+      const reserva = { valor, para: req.payTo, desde: Date.now(), ate: Date.now() + RESERVA_MS };
       reservas.push(reserva); // reserva ja, mesmo se for pedir ao dono (sai se ele negar)
       return { sit, motivos, reserva };
     });
