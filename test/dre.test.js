@@ -115,3 +115,24 @@ test("Pagina do celular: sem resposta em 90 segundos = NEGADO (pagamento bloquea
   assert.equal(await resposta, false);
   assert.equal(quantosPendentes(), 0);
 });
+
+test("protegerAgente: liga o disjuntor num x402Client em 1 chamada (e bloqueia o pagamento caro)", async () => {
+  const { protegerAgente } = require("..");
+  const { x402Client } = require("@x402/core/client");
+  // 1) Funciona com o cliente x402 oficial (a funcao existe e devolve o proprio cliente).
+  const real = new x402Client();
+  assert.equal(protegerAgente(real, { endereco: "G" + "A".repeat(55), limites, perguntarDono: async () => false }), real);
+  // 2) O gancho registrado bloqueia o pagamento caro quando o dono nega.
+  let gancho;
+  const falso = { onBeforePaymentCreation: (g) => { gancho = g; } };
+  protegerAgente(falso, {
+    endereco: AG, limites, perguntarDono: async () => false,
+    lerMovimentos: async () => [{ de: CL, para: AG, valor: 1, quando: hoje }],
+  });
+  const r = await gancho({ selectedRequirements: { amount: "5000000", payTo: FO } });
+  assert.equal(r.abort, true);
+  // 3) Recusa configuracao errada, em vez de rodar sem protecao.
+  assert.throws(() => protegerAgente({}, { endereco: AG, limites }), /x402Client/);
+  assert.throws(() => protegerAgente(real, { endereco: "nao-e-endereco", limites }), /endereco/);
+  assert.throws(() => protegerAgente(real, { endereco: "G" + "A".repeat(55), limites: {} }), /limites/);
+});

@@ -6,7 +6,7 @@
 const express = require("express");
 const s = require("./src/stellar");
 const { cobrarPor, fetchQuePaga, lerRecibo } = require("./src/x402");
-const { criarDisjuntor } = require("./src/disjuntor");
+const { protegerAgente } = require("./src/proteger");
 const aprovacoes = require("./src/aprovacoes");
 
 // Limites do disjuntor (em USDC). Mude aqui ou com variaveis de ambiente.
@@ -40,14 +40,13 @@ agente.use(express.static(require("path").join(__dirname, "docs")));
 agente.get("/api/estado", (req, res) => {
   res.json({ agente: c.agente.publicKey(), limites: LIMITES, pendentes: aprovacoes.quantosPendentes(), eventos });
 });
-// O disjuntor roda antes de CADA pagamento que o agente fizer.
-client.onBeforePaymentCreation(criarDisjuntor({
+// O disjuntor roda antes de CADA pagamento que o agente fizer (a mesma funcao que outro agente usaria).
+protegerAgente(client, {
   endereco: c.agente.publicKey(),
   limites: LIMITES,
-  perguntarDono: aprovacoes.perguntarDono,
+  app: agente, // liga a pagina de aprovacao do celular neste servidor
   aoEvento: (e) => { eventos.unshift(e); eventos.length = Math.min(eventos.length, 20); },
-}));
-aprovacoes.ligarRotas(agente);
+});
 agente.use(cobrarPor({
   "GET /relatorio": { preco: "$0.10", recebedor: c.agente.publicKey(), descricao: "Relatorio do agente" },
 }));
