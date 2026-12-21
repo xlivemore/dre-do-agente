@@ -355,6 +355,7 @@ async function carregar(endereco) {
 
 // Disjuntor ao vivo: so existe quando o painel roda junto com "node servidores.js".
 async function atualizarDisjuntor() {
+  if (location.hostname.endsWith("github.io")) return false;
   try {
     const r = await fetch("api/estado");
     if (!r.ok) return false;

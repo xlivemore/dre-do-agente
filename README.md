@@ -97,7 +97,7 @@ Tested on testnet with real x402 payments: normal sale (paid), expensive purchas
 
 - **Revenue and expenses** come from the agent's USDC movements on the network: normal payments and **x402 payments** (Soroban token transfers). They are classified by **who paid whom**, not by memos, so x402 payments (which have no memo) are counted.
 - **Only official Circle USDC** counts. A fake token called "USDC" from another issuer, and XLM, are ignored. Network fees (fractions of a cent in XLM) are left out.
-- **The breaker** uses the official x402 client hook that runs before a payment is created. Returning "abort" means the payment is never signed.
+- **The breaker** uses the official x402 client hook that runs before a payment is created. Returning "abort" means the payment is never signed. It **fails closed**: if it cannot read the network, the payment does not happen.
 - **If the agent cannot deliver** (payment denied, supplier down), it answers an error, and its own client is not charged.
 
 ## Why Stellar
@@ -120,6 +120,12 @@ node setup.js
 
 `setup.js` creates three **testnet** wallets — client, agent, supplier — saved in `carteiras.secret` (never leaves your computer, ignored by git), funds them with test XLM for fees, and opens USDC trustlines. The first time, paste the client address it prints into the [Circle Faucet](https://faucet.circle.com) (USDC, Stellar Testnet), then run `node setup.js` again.
 
+Then give the agent its first sale (it needs some USDC to buy data before it can sell a report):
+
+```
+node demo.js      # client pays the agent 5 USDC, agent pays the supplier 2 USDC
+```
+
 **Terminal 1** (leave it open):
 
 ```
@@ -138,7 +144,7 @@ node cliente-x402.js premium   # the agent needs 0.50 data: the breaker trips an
 Other commands:
 
 ```
-node demo.js      # simple USDC payments (client → agent 5, agent → supplier 2)
+npm test          # automated tests, offline (no network, no wallet needed)
 node dre.js       # income statement of the saved agent in the terminal
 node dre.js G...  # income statement of any testnet address
 ```
@@ -167,6 +173,7 @@ It shows: revenue, expenses, net profit (PROFIT / LOSS), margin %, cumulative pr
 | Circuit breaker: per-payment limit, daily limit, profit check, phone approval | ✅ Working (tested: approve, deny, no answer) |
 | Today's-profit impact shown on the approval | ✅ Working |
 | Dashboard: public link and local mode with live breaker | ✅ Working (public link tested on a phone) |
+| Automated tests (`npm test`, offline) | ✅ 9 passing |
 
 ## Limits (honest)
 
@@ -196,7 +203,8 @@ It shows: revenue, expenses, net profit (PROFIT / LOSS), margin %, cumulative pr
 | `servidores.js` | Supplier and agent paid services, dashboard, breaker events |
 | `cliente-x402.js` | Client buys a report through x402, then prints the agent's income statement |
 | `docs/index.html` | Dashboard (public on GitHub Pages; local mode adds the live breaker) |
-| `setup.js`, `demo.js` | Wallet setup and a simple payment demo |
+| `setup.js`, `demo.js` | Wallet setup and the agent's first sale |
+| `test/dre.test.js` | Automated tests (`npm test`): income statement, breaker rules, fail-closed, translations |
 | `salvar-demo.js` | Saves a copy of the agent's real payments for the dashboard's demo mode |
 | `exemplos/dre-xlm.js` | First prototype (XLM only) |
 

@@ -85,4 +85,4 @@ function ligarRotas(app) {
 
 const quantosPendentes = () => pendentes.size;
 
-module.exports = { perguntarDono, ligarRotas, enderecosLocais, quantosPendentes };
+module.exports = { perguntarDono, ligarRotas, enderecosLocais, quantosPendentes, traduzir };

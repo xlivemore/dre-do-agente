@@ -88,4 +88,12 @@ agente.listen(3001, (e) => {
   console.log("Aprovacoes no CELULAR (mesmo Wi-Fi), abra um destes links:");
   for (const l of aprovacoes.enderecosLocais(3001)) console.log("  " + l);
   console.log("\nAgora abra OUTRO terminal e rode: node cliente-x402.js   (ou: node cliente-x402.js premium)");
+  // O agente paga o fornecedor ANTES de receber do cliente: sem saldo, a venda falha
+  // e, com lucro zero, o disjuntor pediria aprovacao ate para a compra normal.
+  s.saldoUSDC(c.agente.publicKey()).then((saldo) => {
+    if (saldo < 0.5) {
+      console.log("\nAVISO: o agente tem so " + saldo.toFixed(2) + " USDC. Ele precisa de saldo para comprar os dados.");
+      console.log("       Rode primeiro (em outro terminal): node demo.js");
+    }
+  }).catch(() => {});
 }).on("error", portaOcupada(3001));
