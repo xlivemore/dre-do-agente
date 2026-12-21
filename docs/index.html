@@ -186,6 +186,7 @@ function trMotivo(s) {
     .replace(/pagamento de ([\d.]+) passa do limite de ([\d.]+) por pagamento/, "payment of $1 is above the per-payment limit of $2")
     .replace(/gasto de hoje iria para ([\d.]+), limite do dia e ([\d.]+)/, "today's spending would reach $1; daily limit is $2")
     .replace(/o lucro ficaria negativo: PERDA -([\d.]+)/, "profit would turn negative: LOSS -$1")
+    .replace(/a venda de ([\d.]+) ficaria no prejuizo: custos de ([\d.]+), PERDA -([\d.]+)/, "the sale of $1 would lose money: costs $2, LOSS -$3")
     .replace(/Se aprovar, o lucro de hoje vai de (.+) para (.+) USDC/, "If approved, today's profit goes from $1 to $2 USDC")
     .replace(/GANHO \+/g, "PROFIT +").replace(/PERDA -/g, "LOSS -");
 }

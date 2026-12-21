@@ -7,6 +7,8 @@ const express = require("express");
 const s = require("./src/stellar");
 const { cobrarPor, fetchQuePaga, lerRecibo } = require("./src/x402");
 const { protegerAgente } = require("./src/proteger");
+const { comVenda } = require("./src/disjuntor");
+const PRECO_RELATORIO = 0.10; // USDC que o cliente paga por relatorio
 const aprovacoes = require("./src/aprovacoes");
 
 // Limites do disjuntor (em USDC). Mude aqui ou com variaveis de ambiente.
@@ -48,13 +50,14 @@ protegerAgente(client, {
   aoEvento: (e) => { eventos.unshift(e); eventos.length = Math.min(eventos.length, 20); },
 });
 agente.use(cobrarPor({
-  "GET /relatorio": { preco: "$0.10", recebedor: c.agente.publicKey(), descricao: "Relatorio do agente" },
+  "GET /relatorio": { preco: "$" + PRECO_RELATORIO.toFixed(2), recebedor: c.agente.publicKey(), descricao: "Relatorio do agente" },
 }));
 agente.get("/relatorio", async (req, res) => {
   try {
     console.log("[agente] Venda recebida. Comprando dados do fornecedor...");
     const premium = req.query.premium === "1";
-    const r = await fetchPago("http://localhost:3002/" + (premium ? "dados-premium" : "dados"));
+    // Diz ao disjuntor que esta compra atende uma venda de 0,10: se o custo passar disso, a venda daria prejuizo.
+    const r = await comVenda(PRECO_RELATORIO, () => fetchPago("http://localhost:3002/" + (premium ? "dados-premium" : "dados")));
     if (!r.ok) throw new Error("fornecedor respondeu " + r.status);
     const dados = await r.json();
     const recibo = lerRecibo(r);

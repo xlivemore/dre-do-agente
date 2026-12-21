@@ -136,3 +136,66 @@ test("protegerAgente: liga o disjuntor num x402Client em 1 chamada (e bloqueia o
   assert.throws(() => protegerAgente(real, { endereco: "nao-e-endereco", limites }), /endereco/);
   assert.throws(() => protegerAgente(real, { endereco: "G" + "A".repeat(55), limites: {} }), /limites/);
 });
+
+test("Margem da venda: compra que deixa a venda no prejuizo desarma, mesmo com lucro total alto", async () => {
+  const { comVenda } = require("../src/disjuntor");
+  // Lucro total alto (+10) e limites folgados: so a regra da venda pode desarmar.
+  const folgados = { porPagamento: 5, porDia: 50 };
+  let pedido = null;
+  const hook = criarDisjuntor({
+    endereco: AG, limites: folgados,
+    perguntarDono: async (p) => { pedido = p; return false; },
+    lerMovimentos: async () => [{ de: CL, para: AG, valor: 10, quando: hoje }],
+  });
+  const req = (v) => ({ selectedRequirements: { amount: String(Math.round(v * 1e7)), payTo: FO } });
+  // Venda de 0.10 comprando dado de 0.03: passa.
+  assert.equal(await comVenda(0.10, () => hook(req(0.03))), undefined);
+  // Venda de 0.10 comprando dado de 0.50: desarma pela margem da venda.
+  const r = await comVenda(0.10, () => hook(req(0.50)));
+  assert.equal(r.abort, true);
+  assert.match(pedido.motivos.join(), /a venda de 0.10 ficaria no prejuizo: custos de 0.50, PERDA -0.40/);
+  assert.equal(pedido.motivos.length, 1, "so a regra da venda desarmou");
+  // Duas compras na mesma venda somam: 0.06 + 0.06 > 0.10.
+  pedido = null;
+  await comVenda(0.10, async () => { await hook(req(0.06)); await hook(req(0.06)); });
+  assert.match(pedido.motivos.join(), /custos de 0.12/);
+  assert.equal(traduzir(pedido.motivos[0], "en"), "the sale of 0.10 would lose money: costs 0.12, LOSS -0.02");
+});
+
+test("Pagamentos ao mesmo tempo: o segundo nao passa pela mesma checagem (reserva)", async () => {
+  // Gasto de hoje 0.97, limite do dia 1.00: so cabe UM pagamento de 0.02.
+  let perguntas = 0;
+  const hook = criarDisjuntor({
+    endereco: AG, limites,
+    perguntarDono: async () => { perguntas++; return false; },
+    lerMovimentos: async () => [{ de: CL, para: AG, valor: 5, quando: hoje }, { de: AG, para: FO, valor: 0.97, quando: hoje }],
+  });
+  const req = { selectedRequirements: { amount: "200000", payTo: FO } };
+  const [a, b] = await Promise.all([hook(req), hook(req)]);
+  assert.equal(a, undefined, "o primeiro passa");
+  assert.equal(b.abort, true, "o segundo e barrado pelo limite do dia");
+  assert.equal(perguntas, 1);
+  // Negado nao reserva nada: um novo pagamento ainda ve so o primeiro reservado.
+  const c = await hook(req);
+  assert.equal(c.abort, true);
+});
+
+test("Margem da venda passa por dentro do x402Client oficial (o pagamento bloqueado nem e gerado)", async () => {
+  const { x402Client } = require("@x402/core/client");
+  const { protegerAgente, comVenda } = require("..");
+  const client = new x402Client();
+  client.setSpendControls(false); // o esquema falso abaixo nao informa a moeda padrao
+  let gerados = 0;
+  client.register("stellar:*", { scheme: "exact", createPaymentPayload: async () => { gerados++; return { x402Version: 2, payload: {} }; } });
+  let motivo = "";
+  protegerAgente(client, {
+    endereco: AG, limites: { porPagamento: 5, porDia: 50 },
+    perguntarDono: async (p) => { motivo = p.motivos.join(); return false; },
+    lerMovimentos: async () => [{ de: CL, para: AG, valor: 10, quando: hoje }],
+  });
+  const pedido = (amount) => ({ x402Version: 2, resource: { url: "http://x/dados" }, accepts: [{ scheme: "exact", network: "stellar:testnet", amount, asset: "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA", payTo: FO, maxTimeoutSeconds: 300, extra: {} }] });
+  await comVenda(0.10, () => client.createPaymentPayload(pedido("300000")));
+  await assert.rejects(comVenda(0.10, () => client.createPaymentPayload(pedido("5000000"))), /abort/i);
+  assert.equal(gerados, 1);
+  assert.match(motivo, /a venda de 0.10 ficaria no prejuizo/);
+});
