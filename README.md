@@ -1,5 +1,7 @@
 # DRE do Agente — Profit & Loss + circuit breaker for AI agents on Stellar
 
+[![tests](https://github.com/xlivemore/dre-do-agente/actions/workflows/test.yml/badge.svg)](https://github.com/xlivemore/dre-do-agente/actions/workflows/test.yml)
+
 **For owners and developers of AI agents that earn and spend USDC on Stellar (x402):** see whether your agent makes money, and stop a bad payment before it happens — with approval on your phone.
 
 > "DRE" is the Brazilian name for an income statement (*Demonstração do Resultado do Exercício*): revenue − expenses = net profit.
