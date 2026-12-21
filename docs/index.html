@@ -64,8 +64,8 @@
   <p style="margin:6px 0 0"><button class="botao-sec" id="ver-demo" type="button" data-i18n="verDemo"></button></p>
 
   <section id="disjuntor">
-    <h2 data-i18n="djTitulo"></h2>
-    <div class="cards">
+    <h2 id="dj-titulo" data-i18n="djTitulo"></h2>
+    <div class="cards" id="dj-cards">
       <div class="card"><div class="rotulo" data-i18n="status"></div><div class="valor" id="dj-status">—</div></div>
       <div class="card"><div class="rotulo" data-i18n="limPag"></div><div class="valor" id="dj-lp">—</div></div>
       <div class="card"><div class="rotulo" data-i18n="limDia"></div><div class="valor" id="dj-ld">—</div></div>
@@ -128,7 +128,7 @@ const TXT = {
     titulo: "DRE do agente — P&L for AI agents", outro: "PT",
     sub: "Revenue, expenses and profit of an AI agent that earns and pays USDC on Stellar (testnet). Read straight from the network, including x402 payments.",
     placeholder: "Paste a Stellar address (starts with G...)", ver: "View P&L", verDemo: "View saved example (real test copy)",
-    djTitulo: "Circuit breaker (live)", status: "Status", limPag: "Limit per payment", limDia: "Daily limit",
+    djTitulo: "Circuit breaker (live)", djSalvo: "Circuit breaker decisions (saved copy)", status: "Status", limPag: "Limit per payment", limDia: "Daily limit",
     total: "Total result", receita: "Revenue", despesa: "Expenses", lucro: "Net profit", margem: "Margin",
     acumulado: "Cumulative profit", destinos: "Where the money went", origens: "Where revenue came from",
     porDia: "P&L per day", dia: "Day", extrato: "Statement (USDC)", quando: "When", tipo: "Type", valor: "Amount", comQuem: "Counterparty", tx: "Transaction",
@@ -151,7 +151,7 @@ const TXT = {
     titulo: "DRE do agente", outro: "EN",
     sub: "Receita, despesa e lucro de um agente de IA que recebe e paga em USDC na Stellar (testnet). Lido direto da rede, inclusive pagamentos x402.",
     placeholder: "Cole um endereço Stellar (começa com G...)", ver: "Ver DRE", verDemo: "Ver exemplo salvo (cópia real de testes)",
-    djTitulo: "Disjuntor (ao vivo)", status: "Status", limPag: "Limite por pagamento", limDia: "Limite por dia",
+    djTitulo: "Disjuntor (ao vivo)", djSalvo: "Decisões do disjuntor (cópia salva)", status: "Status", limPag: "Limite por pagamento", limDia: "Limite por dia",
     total: "Resultado total", receita: "Receita", despesa: "Despesa", lucro: "Lucro líquido", margem: "Margem",
     acumulado: "Lucro acumulado", destinos: "Para onde foi o dinheiro", origens: "De onde veio a receita",
     porDia: "DRE por dia", dia: "Dia", extrato: "Extrato (USDC)", quando: "Quando", tipo: "Tipo", valor: "Valor", comQuem: "Com quem", tx: "Transação",
@@ -336,6 +336,7 @@ async function carregarDemo() {
     demoSalvoEm = esc(d.salvoEm.slice(0, 16).replace("T", " "));
     $("aviso-demo").innerHTML = t("avisoDemo")(demoSalvoEm);
     montar(d.agente, d.movimentos);
+    mostrarDecisoesSalvas();
     $("erro").textContent = "";
     history.replaceState(null, "", "?demo=1");
   } catch (e) { $("erro").textContent = e.message; }
@@ -343,7 +344,7 @@ async function carregarDemo() {
 
 async function carregar(endereco) {
   $("aviso-demo").style.display = "none";
-  if (!modoLocal) eventosDJ = []; // marcas do disjuntor so existem no modo local (ou na copia salva)
+  if (!modoLocal) { eventosDJ = []; $("disjuntor").style.display = "none"; } // marcas do disjuntor so existem no modo local (ou na copia salva)
   $("erro").textContent = "";
   if (!/^G[A-Z2-7]{55}$/.test(endereco)) { $("erro").textContent = t("enderecoInvalido"); return; }
   $("erro").textContent = t("lendo");
@@ -352,6 +353,27 @@ async function carregar(endereco) {
     $("erro").textContent = "";
     history.replaceState(null, "", "?a=" + endereco);
   } catch (e) { $("erro").textContent = e.message; }
+}
+
+// Lista de decisoes do disjuntor, com o motivo de cada uma (ao vivo ou da copia salva).
+function renderEventos(lista) {
+  $("dj-eventos").innerHTML = lista.map((ev) => {
+    const cor = ev.resultado === "BLOQUEADO" ? "vermelho" : ev.resultado === "PAGOU" ? "verde" : "amarelo";
+    return `<div class="evento"><b class="${cor}">${esc(t("res")[ev.resultado] || ev.resultado)}</b> — ${t("pagamentoDe")(ev.valor.toFixed(2))} · ${esc(ev.quando.slice(0, 10))} ${esc(ev.quando.slice(11, 19))} UTC
+      ${ev.motivos.length ? "<br><span class='amarelo'>" + ev.motivos.map((m) => esc(trMotivo(m))).join("; ") + "</span>" : ""}
+      ${ev.impacto ? "<br><span class='fraco'>" + esc(trMotivo(ev.impacto)) + "</span>" : ""}</div>`;
+  }).join("") || '<div class="evento">' + t("nenhumPag") + '</div>';
+}
+
+// Na copia salva: mostra as decisoes do disjuntor (sem os cartoes ao vivo).
+function mostrarDecisoesSalvas() {
+  if (modoLocal) return; // no notebook, o painel ao vivo ja mostra
+  const decisoes = eventosDJ.filter((ev) => ev.resultado !== "PAGOU");
+  if (!decisoes.length) return;
+  $("disjuntor").style.display = "block";
+  $("dj-cards").style.display = "none";
+  $("dj-titulo").textContent = t("djSalvo");
+  renderEventos(decisoes);
 }
 
 // Disjuntor ao vivo: so existe quando o painel roda junto com "node servidores.js".
@@ -370,12 +392,7 @@ async function atualizarDisjuntor() {
     $("dj-ld").textContent = e.limites.porDia.toFixed(2);
     $("dj-status").textContent = e.pendentes ? t("esperando") : t("ligado");
     $("dj-status").className = "valor " + (e.pendentes ? "amarelo" : "verde");
-    $("dj-eventos").innerHTML = e.eventos.slice(0, 6).map((ev) => {
-      const cor = ev.resultado === "BLOQUEADO" ? "vermelho" : ev.resultado === "PAGOU" ? "verde" : "amarelo";
-      return `<div class="evento"><b class="${cor}">${esc(t("res")[ev.resultado] || ev.resultado)}</b> — ${t("pagamentoDe")(ev.valor.toFixed(2))} · ${esc(ev.quando.slice(11, 19))} UTC
-        ${ev.motivos.length ? "<br><span class='amarelo'>" + ev.motivos.map((m) => esc(trMotivo(m))).join("; ") + "</span>" : ""}
-        ${ev.impacto ? "<br><span class='fraco'>" + esc(trMotivo(ev.impacto)) + "</span>" : ""}</div>`;
-    }).join("") || '<div class="evento">' + t("nenhumPag") + '</div>';
+    renderEventos(e.eventos.slice(0, 6));
     return e.agente;
   } catch { return false; }
 }
@@ -387,7 +404,7 @@ $("idioma").addEventListener("click", () => {
   try { localStorage.setItem("dre-idioma", idioma); } catch {}
   aplicarIdioma();
   if (ultimo) montar(ultimo.endereco, ultimo.movs);
-  if (demoSalvoEm && $("aviso-demo").style.display === "block") $("aviso-demo").innerHTML = t("avisoDemo")(demoSalvoEm);
+  if (demoSalvoEm && $("aviso-demo").style.display === "block") { $("aviso-demo").innerHTML = t("avisoDemo")(demoSalvoEm); mostrarDecisoesSalvas(); }
   atualizarDisjuntor();
 });
 aplicarIdioma();
