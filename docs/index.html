@@ -49,61 +49,64 @@
 </head>
 <body>
 <main>
-  <h1>DRE do agente</h1>
-  <p class="sub">Receita, despesa e lucro de um agente de IA que recebe e paga em USDC na Stellar (testnet). Lido direto da rede, inclusive pagamentos x402.</p>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+    <h1>DRE do agente</h1>
+    <button class="botao-sec" id="idioma" type="button" aria-label="Language / Idioma">PT</button>
+  </div>
+  <p class="sub" data-i18n="sub"></p>
 
   <form id="form">
-    <input id="endereco" placeholder="Cole um endereço Stellar (começa com G...)" autocomplete="off" spellcheck="false">
-    <button>Ver DRE</button>
+    <input id="endereco" data-i18n-ph="placeholder" autocomplete="off" spellcheck="false">
+    <button data-i18n="ver"></button>
   </form>
   <div class="erro" id="erro"></div>
   <div class="aviso-demo" id="aviso-demo"></div>
-  <p style="margin:6px 0 0"><button class="botao-sec" id="ver-demo" type="button">Ver exemplo salvo (cópia real de testes)</button></p>
+  <p style="margin:6px 0 0"><button class="botao-sec" id="ver-demo" type="button" data-i18n="verDemo"></button></p>
 
   <section id="disjuntor">
-    <h2>Disjuntor (ao vivo)</h2>
+    <h2 data-i18n="djTitulo"></h2>
     <div class="cards">
-      <div class="card"><div class="rotulo">Status</div><div class="valor" id="dj-status">—</div></div>
-      <div class="card"><div class="rotulo">Limite por pagamento</div><div class="valor" id="dj-lp">—</div></div>
-      <div class="card"><div class="rotulo">Limite por dia</div><div class="valor" id="dj-ld">—</div></div>
+      <div class="card"><div class="rotulo" data-i18n="status"></div><div class="valor" id="dj-status">—</div></div>
+      <div class="card"><div class="rotulo" data-i18n="limPag"></div><div class="valor" id="dj-lp">—</div></div>
+      <div class="card"><div class="rotulo" data-i18n="limDia"></div><div class="valor" id="dj-ld">—</div></div>
     </div>
     <div id="dj-eventos"></div>
   </section>
 
   <section id="resultado" hidden>
-    <h2>Resultado total</h2>
+    <h2 data-i18n="total"></h2>
     <div class="cards">
-      <div class="card"><div class="rotulo">Receita</div><div class="valor verde" id="receita">—</div></div>
-      <div class="card"><div class="rotulo">Despesa</div><div class="valor vermelho" id="despesa">—</div></div>
-      <div class="card destaque" id="card-lucro"><div class="rotulo">Lucro líquido</div><div class="valor" id="lucro">—</div></div>
-      <div class="card"><div class="rotulo">Margem</div><div class="valor" id="margem">—</div></div>
+      <div class="card"><div class="rotulo" data-i18n="receita"></div><div class="valor verde" id="receita">—</div></div>
+      <div class="card"><div class="rotulo" data-i18n="despesa"></div><div class="valor vermelho" id="despesa">—</div></div>
+      <div class="card destaque" id="card-lucro"><div class="rotulo" data-i18n="lucro"></div><div class="valor" id="lucro">—</div></div>
+      <div class="card"><div class="rotulo" data-i18n="margem"></div><div class="valor" id="margem">—</div></div>
     </div>
 
-    <h2>Lucro acumulado</h2>
+    <h2 data-i18n="acumulado"></h2>
     <div class="grafico"><div id="grafico"></div>
-      <div class="legenda" id="legenda-grafico">Cada ponto é um pagamento. Verde = acima de zero, vermelho = abaixo.</div></div>
+      <div class="legenda" id="legenda-grafico"></div></div>
 
     <div class="cards" style="margin-top:20px">
-      <div class="card"><div class="rotulo">Para onde foi o dinheiro</div><ul class="lista" id="destinos"></ul></div>
-      <div class="card"><div class="rotulo">De onde veio a receita</div><ul class="lista" id="origens"></ul></div>
+      <div class="card"><div class="rotulo" data-i18n="destinos"></div><ul class="lista" id="destinos"></ul></div>
+      <div class="card"><div class="rotulo" data-i18n="origens"></div><ul class="lista" id="origens"></ul></div>
     </div>
 
-    <h2>DRE por dia</h2>
+    <h2 data-i18n="porDia"></h2>
     <div class="tabela"><table>
-      <thead><tr><th>Dia</th><th>Receita</th><th>Despesa</th><th>Lucro líquido</th><th>Margem</th><th></th></tr></thead>
+      <thead><tr><th data-i18n="dia"></th><th data-i18n="receita"></th><th data-i18n="despesa"></th><th data-i18n="lucro"></th><th data-i18n="margem"></th><th></th></tr></thead>
       <tbody id="dias"></tbody>
     </table></div>
 
-    <h2>Extrato (USDC)</h2>
+    <h2 data-i18n="extrato"></h2>
     <div class="tabela"><table>
-      <thead><tr><th>Quando</th><th>Tipo</th><th>Valor</th><th>Com quem</th><th>Transação</th></tr></thead>
+      <thead><tr><th data-i18n="quando"></th><th data-i18n="tipo"></th><th data-i18n="valor"></th><th data-i18n="comQuem"></th><th data-i18n="tx"></th></tr></thead>
       <tbody id="extrato"></tbody>
     </table></div>
   </section>
 
-  <div class="v2"><b>Ainda não incluído (próxima versão):</b> limite de gasto aplicado pela própria carteira (smart account com passkey), margem por venda e por endpoint, velocidade de queima e detecção de loop, aprovação fora do mesmo Wi-Fi, mainnet.</div>
+  <div class="v2" data-i18n="v2"></div>
 
-  <p class="nota">Só USDC oficial da Circle (emissor GBBD47...LFLA5) entra no DRE. Outros tokens e XLM ficam fora; taxas de rede são frações de centavo. Datas em UTC. Código aberto (AGPL-3.0): github.com/xlivemore/dre-do-agente</p>
+  <p class="nota" data-i18n="nota"></p>
 </main>
 
 <script>
@@ -116,10 +119,87 @@ const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 
 let eventosDJ = [];      // decisoes do disjuntor (so no modo local)
 let ultimo = null;       // ultimo endereco/movimentos carregados
+let demoSalvoEm = null;  // data da copia salva, quando o modo demo esta aberto
 let modoLocal = false;   // true quando roda junto com "node servidores.js"
 
+// ---------- Idioma (EN padrao, PT opcional) ----------
+const TXT = {
+  en: {
+    titulo: "DRE do agente — P&L for AI agents", outro: "PT",
+    sub: "Revenue, expenses and profit of an AI agent that earns and pays USDC on Stellar (testnet). Read straight from the network, including x402 payments.",
+    placeholder: "Paste a Stellar address (starts with G...)", ver: "View P&L", verDemo: "View saved example (real test copy)",
+    djTitulo: "Circuit breaker (live)", status: "Status", limPag: "Limit per payment", limDia: "Daily limit",
+    total: "Total result", receita: "Revenue", despesa: "Expenses", lucro: "Net profit", margem: "Margin",
+    acumulado: "Cumulative profit", destinos: "Where the money went", origens: "Where revenue came from",
+    porDia: "P&L per day", dia: "Day", extrato: "Statement (USDC)", quando: "When", tipo: "Type", valor: "Amount", comQuem: "Counterparty", tx: "Transaction",
+    v2: "<b>Not included yet (next version):</b> spending limit enforced by the wallet itself (smart account with passkey), margin per sale and per endpoint, burn rate and loop detection, approval outside the same Wi-Fi, mainnet.",
+    nota: "Only official Circle USDC (issuer GBBD47...LFLA5) counts. Other tokens and XLM are left out; network fees are fractions of a cent. Times in UTC. Open source (AGPL-3.0): github.com/xlivemore/dre-do-agente",
+    ganho: "PROFIT +", perda: "LOSS -", nada: "Nothing yet.", semMov: "No movements.", nenhumUSDC: "No USDC movements.",
+    autorizado: "approved by the owner", bloqueadoTitle: "Blocked by the breaker: ",
+    legenda: "Each dot is a payment. Green = above zero, red = below.",
+    legendaDJ: ' <span class="amarelo">● yellow = purchase approved by the owner</span> · <span class="vermelho">✕ = blocked by the breaker</span>',
+    RECEITA: "REVENUE", DESPESA: "EXPENSE", de: "from ", para: "to ", verTx: "view",
+    contaNao: 'This account does not exist on testnet (the testnet is reset from time to time). Use the "View saved example" button.',
+    redeErro: (s) => "The network answered " + s + ". Try again.",
+    abrindoCopia: "Opening the saved copy...", copiaNao: "Example copy not published yet.",
+    avisoDemo: (q) => "<b>DEMO:</b> saved copy of this agent's real testnet payments, taken " + q + " UTC. Not the live network. To see it live, click View P&L.",
+    enderecoInvalido: "Invalid address. It starts with G and has 56 letters/numbers.", lendo: "Reading the network...",
+    esperando: "WAITING FOR OWNER", ligado: "ON", pagamentoDe: (v) => "payment of " + v + " USDC", nenhumPag: "No agent payments yet.",
+    res: { "PAGOU": "PAID", "BLOQUEADO": "BLOCKED", "APROVADO PELO DONO": "APPROVED BY OWNER" },
+  },
+  pt: {
+    titulo: "DRE do agente", outro: "EN",
+    sub: "Receita, despesa e lucro de um agente de IA que recebe e paga em USDC na Stellar (testnet). Lido direto da rede, inclusive pagamentos x402.",
+    placeholder: "Cole um endereço Stellar (começa com G...)", ver: "Ver DRE", verDemo: "Ver exemplo salvo (cópia real de testes)",
+    djTitulo: "Disjuntor (ao vivo)", status: "Status", limPag: "Limite por pagamento", limDia: "Limite por dia",
+    total: "Resultado total", receita: "Receita", despesa: "Despesa", lucro: "Lucro líquido", margem: "Margem",
+    acumulado: "Lucro acumulado", destinos: "Para onde foi o dinheiro", origens: "De onde veio a receita",
+    porDia: "DRE por dia", dia: "Dia", extrato: "Extrato (USDC)", quando: "Quando", tipo: "Tipo", valor: "Valor", comQuem: "Com quem", tx: "Transação",
+    v2: "<b>Ainda não incluído (próxima versão):</b> limite de gasto aplicado pela própria carteira (smart account com passkey), margem por venda e por endpoint, velocidade de queima e detecção de loop, aprovação fora do mesmo Wi-Fi, mainnet.",
+    nota: "Só USDC oficial da Circle (emissor GBBD47...LFLA5) entra no DRE. Outros tokens e XLM ficam fora; taxas de rede são frações de centavo. Datas em UTC. Código aberto (AGPL-3.0): github.com/xlivemore/dre-do-agente",
+    ganho: "GANHO +", perda: "PERDA -", nada: "Nada ainda.", semMov: "Sem movimentos.", nenhumUSDC: "Nenhum movimento em USDC.",
+    autorizado: "autorizado pelo dono", bloqueadoTitle: "Bloqueado pelo disjuntor: ",
+    legenda: "Cada ponto é um pagamento. Verde = acima de zero, vermelho = abaixo.",
+    legendaDJ: ' <span class="amarelo">● amarelo = compra autorizada pelo dono</span> · <span class="vermelho">✕ = bloqueado pelo disjuntor</span>',
+    RECEITA: "RECEITA", DESPESA: "DESPESA", de: "de ", para: "para ", verTx: "ver",
+    contaNao: 'Essa conta não existe na testnet (a testnet é apagada de tempos em tempos). Use o botão "Ver exemplo salvo".',
+    redeErro: (s) => "A rede respondeu " + s + ". Tente de novo.",
+    abrindoCopia: "Abrindo a cópia salva...", copiaNao: "Cópia de exemplo ainda não publicada.",
+    avisoDemo: (q) => "<b>DEMONSTRAÇÃO:</b> cópia salva dos pagamentos reais deste agente na testnet em " + q + " UTC. Não é a rede ao vivo. Para ver ao vivo, clique em Ver DRE.",
+    enderecoInvalido: "Endereço inválido. Ele começa com G e tem 56 letras/números.", lendo: "Lendo a rede...",
+    esperando: "ESPERANDO O DONO", ligado: "LIGADO", pagamentoDe: (v) => "pagamento de " + v + " USDC", nenhumPag: "Nenhum pagamento do agente ainda.",
+    res: { "PAGOU": "PAGOU", "BLOQUEADO": "BLOQUEADO", "APROVADO PELO DONO": "APROVADO PELO DONO" },
+  },
+};
+function idiomaInicial() {
+  const q = new URLSearchParams(location.search).get("lang");
+  if (q === "pt" || q === "en") return q;
+  try { const s = localStorage.getItem("dre-idioma"); if (s === "pt" || s === "en") return s; } catch {}
+  return "en";
+}
+let idioma = idiomaInicial();
+const t = (k) => TXT[idioma][k];
+// Os motivos do disjuntor sao gravados em portugues; aqui viram ingles para exibir.
+function trMotivo(s) {
+  if (idioma === "pt") return s;
+  return String(s)
+    .replace(/pagamento de ([\d.]+) passa do limite de ([\d.]+) por pagamento/, "payment of $1 is above the per-payment limit of $2")
+    .replace(/gasto de hoje iria para ([\d.]+), limite do dia e ([\d.]+)/, "today's spending would reach $1; daily limit is $2")
+    .replace(/o lucro ficaria negativo: PERDA -([\d.]+)/, "profit would turn negative: LOSS -$1")
+    .replace(/Se aprovar, o lucro de hoje vai de (.+) para (.+) USDC/, "If approved, today's profit goes from $1 to $2 USDC")
+    .replace(/GANHO \+/g, "PROFIT +").replace(/PERDA -/g, "LOSS -");
+}
+function aplicarIdioma() {
+  document.documentElement.lang = idioma === "pt" ? "pt-BR" : "en";
+  document.title = t("titulo");
+  document.querySelectorAll("[data-i18n]").forEach((el) => { el.innerHTML = t(el.dataset.i18n); });
+  document.querySelectorAll("[data-i18n-ph]").forEach((el) => { el.placeholder = t(el.dataset.i18nPh); });
+  $("idioma").textContent = t("outro");
+  $("legenda-grafico").innerHTML = t("legenda");
+}
+
 // GANHO +x / PERDA -x, sem depender do sinal de menos
-const dinheiro = (v) => (v >= 0 ? "GANHO +" : "PERDA -") + Math.abs(v).toFixed(2);
+const dinheiro = (v) => (v >= 0 ? t("ganho") : t("perda")) + Math.abs(v).toFixed(2);
 // Margem = lucro / receita. Sem receita nao ha margem (nao divide por zero).
 const margem = (lucro, receita) => (receita > 0 ? ((lucro / receita) * 100).toFixed(1) + "%" : "—");
 
@@ -129,8 +209,8 @@ async function lerMovimentos(endereco) {
   let url = HORIZON + "/accounts/" + endereco + "/payments?order=asc&limit=200";
   for (let paginas = 0; paginas < 25; paginas++) {
     const r = await fetch(url);
-    if (r.status === 404) throw new Error("Essa conta não existe na testnet (a testnet é apagada de tempos em tempos). Use o botão \"Ver exemplo salvo\".");
-    if (!r.ok) throw new Error("A rede respondeu " + r.status + ". Tente de novo.");
+    if (r.status === 404) throw new Error(t("contaNao"));
+    if (!r.ok) throw new Error(t("redeErro")(r.status));
     const j = await r.json();
     const recs = j._embedded.records;
     for (const p of recs) {
@@ -153,7 +233,7 @@ function ranking(movs, campo, total) {
   const soma = {};
   for (const m of movs) soma[m[campo]] = (soma[m[campo]] || 0) + m.valor;
   const linhas = Object.entries(soma).sort((a, b) => b[1] - a[1]).slice(0, 3);
-  if (!linhas.length) return "<li>Nada ainda.</li>";
+  if (!linhas.length) return "<li>" + t("nada") + "</li>";
   return linhas.map(([end, v]) => `<li><span>${esc(curto(end))}</span><span>${v.toFixed(2)} USDC · ${total > 0 ? Math.round((v / total) * 100) : 0}%</span></li>`).join("");
 }
 
@@ -165,14 +245,14 @@ function autorizadaPeloDono(m) {
 
 // Grafico SVG do lucro acumulado (sem biblioteca externa).
 function grafico(endereco, movs) {
-  if (!movs.length) { $("grafico").innerHTML = '<p class="legenda">Sem movimentos.</p>'; return; }
+  if (!movs.length) { $("grafico").innerHTML = '<p class="legenda">' + t("semMov") + '</p>'; return; }
   const W = 640, H = 220, M = { e: 46, d: 12, c: 14, b: 26 };
   let acc = 0;
   const pts = [{ y: 0, m: null }].concat(movs.map((m) => { acc += m.para === endereco ? m.valor : -m.valor; return { y: acc, m }; }));
   const ys = pts.map((p) => p.y), min = Math.min(0, ...ys), max = Math.max(0, ...ys), faixa = (max - min) || 1;
   const X = (i) => M.e + (i / (pts.length - 1)) * (W - M.e - M.d);
   const Y = (v) => M.c + (1 - (v - min) / faixa) * (H - M.c - M.b);
-  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Lucro acumulado">`;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${t("acumulado")}">`;
   s += `<line x1="${M.e}" x2="${W - M.d}" y1="${Y(0)}" y2="${Y(0)}" stroke="#555" stroke-dasharray="4 4"/>`;
   s += `<text x="${M.e - 6}" y="${Y(0) + 4}" fill="#9aa0a6" font-size="11" text-anchor="end">0</text>`;
   s += `<text x="${M.e - 6}" y="${Y(max) + 4}" fill="#9aa0a6" font-size="11" text-anchor="end">${max.toFixed(2)}</text>`;
@@ -183,7 +263,7 @@ function grafico(endereco, movs) {
       const cor = p.y >= 0 ? "#2ecc71" : "#ff5a5a";
       s += `<line x1="${X(i - 1)}" y1="${Y(pts[i - 1].y)}" x2="${X(i)}" y2="${Y(p.y)}" stroke="${cor}" stroke-width="2.5"/>`;
       const dono = p.m && p.m.para !== endereco && autorizadaPeloDono(p.m);
-      s += `<circle cx="${X(i)}" cy="${Y(p.y)}" r="${dono ? 6 : 3}" fill="${dono ? "#f4b400" : cor}"><title>${p.m.para === endereco ? "+" : "-"}${p.m.valor.toFixed(2)} · ${esc(p.m.quando.slice(0, 16).replace("T", " "))}${dono ? " · autorizado pelo dono" : ""}</title></circle>`;
+      s += `<circle cx="${X(i)}" cy="${Y(p.y)}" r="${dono ? 6 : 3}" fill="${dono ? "#f4b400" : cor}"><title>${p.m.para === endereco ? "+" : "-"}${p.m.valor.toFixed(2)} · ${esc(p.m.quando.slice(0, 16).replace("T", " "))}${dono ? " · " + t("autorizado") : ""}</title></circle>`;
       const dia = p.m.quando.slice(5, 10);
       if (dia !== diaAnterior) { if (diaAnterior) s += `<line x1="${X(i) - 0.5 * (X(1) - X(0))}" x2="${X(i) - 0.5 * (X(1) - X(0))}" y1="${M.c}" y2="${H - M.b}" stroke="#3a3f4a" stroke-dasharray="2 4"/>`; s += `<text x="${X(i)}" y="${H - 8}" fill="#9aa0a6" font-size="11" text-anchor="middle">${dia.split("-").reverse().join("/")}</text>`; diaAnterior = dia; }
     }
@@ -192,11 +272,10 @@ function grafico(endereco, movs) {
   for (const ev of eventosDJ.filter((e) => e.resultado === "BLOQUEADO")) {
     let i = 0; while (i + 1 < pts.length && pts[i + 1].m.quando <= ev.quando) i++;
     const x = X(i), y = Y(pts[i].y) - 12;
-    s += `<g stroke="#ff5a5a" stroke-width="3"><line x1="${x - 6}" y1="${y - 6}" x2="${x + 6}" y2="${y + 6}"/><line x1="${x - 6}" y1="${y + 6}" x2="${x + 6}" y2="${y - 6}"/></g><title>Bloqueado pelo disjuntor: ${ev.valor.toFixed(2)} USDC</title>`;
+    s += `<g stroke="#ff5a5a" stroke-width="3"><line x1="${x - 6}" y1="${y - 6}" x2="${x + 6}" y2="${y + 6}"/><line x1="${x - 6}" y1="${y + 6}" x2="${x + 6}" y2="${y - 6}"/></g><title>${t("bloqueadoTitle")}${ev.valor.toFixed(2)} USDC</title>`;
   }
   $("grafico").innerHTML = s + "</svg>";
-  $("legenda-grafico").innerHTML = "Cada ponto é um pagamento. Verde = acima de zero, vermelho = abaixo." +
-    (eventosDJ.length ? ' <span class="amarelo">● amarelo = compra autorizada pelo dono</span> · <span class="vermelho">✕ = bloqueado pelo disjuntor</span>' : "");
+  $("legenda-grafico").innerHTML = t("legenda") + (eventosDJ.length ? t("legendaDJ") : "");
 }
 
 function montar(endereco, movs) {
@@ -231,30 +310,30 @@ function montar(endereco, movs) {
     return `<tr><td>${dia}</td><td class="verde">+${d.receita.toFixed(2)}</td><td class="vermelho">-${d.despesa.toFixed(2)}</td>
       <td class="${cor}">${dinheiro(l)}</td><td>${margem(l, d.receita)}</td>
       <td><span class="barra" style="width:${largura}px;background:var(--${cor})"></span></td></tr>`;
-  }).join("") || '<tr><td colspan="6">Nenhum movimento em USDC.</td></tr>';
+  }).join("") || '<tr><td colspan="6">' + t("nenhumUSDC") + '</td></tr>';
 
   $("extrato").innerHTML = linhas.reverse().map((m) => `<tr>
       <td>${esc(m.quando.replace("T", " ").slice(0, 16))}</td>
-      <td class="${m.entra ? "verde" : "vermelho"}">${m.entra ? "RECEITA" : "DESPESA"}${m.via === "x402" ? '<span class="tag">x402</span>' : ""}${!m.entra && autorizadaPeloDono(m) ? '<span class="tag dono">autorizado pelo dono</span>' : ""}</td>
+      <td class="${m.entra ? "verde" : "vermelho"}">${m.entra ? t("RECEITA") : t("DESPESA")}${m.via === "x402" ? '<span class="tag">x402</span>' : ""}${!m.entra && autorizadaPeloDono(m) ? '<span class="tag dono">' + t("autorizado") + '</span>' : ""}</td>
       <td class="${m.entra ? "verde" : "vermelho"}">${m.entra ? "+" : "-"}${m.valor.toFixed(2)}</td>
-      <td>${m.entra ? "de " : "para "}${esc(curto(m.entra ? m.de : m.para))}</td>
-      <td><a href="https://stellar.expert/explorer/testnet/tx/${esc(m.hash)}" target="_blank" rel="noopener">ver</a></td></tr>`).join("")
+      <td>${m.entra ? t("de") : t("para")}${esc(curto(m.entra ? m.de : m.para))}</td>
+      <td><a href="https://stellar.expert/explorer/testnet/tx/${esc(m.hash)}" target="_blank" rel="noopener">${t("verTx")}</a></td></tr>`).join("")
     || '<tr><td colspan="5">Nenhum movimento em USDC.</td></tr>';
   $("resultado").hidden = false;
 }
 
 // Modo demo: copia salva dos pagamentos reais (docs/demo.json), gerada por "node salvar-demo.js".
 async function carregarDemo() {
-  $("erro").textContent = "Abrindo a cópia salva...";
+  $("erro").textContent = t("abrindoCopia");
   try {
     const r = await fetch("demo.json", { cache: "no-store" });
-    if (!r.ok) throw new Error("Cópia de exemplo ainda não publicada.");
+    if (!r.ok) throw new Error(t("copiaNao"));
     const d = await r.json();
     eventosDJ = d.eventos || [];
     $("endereco").value = d.agente;
     $("aviso-demo").style.display = "block";
-    $("aviso-demo").innerHTML = "<b>DEMONSTRAÇÃO:</b> cópia salva dos pagamentos reais deste agente na testnet em " +
-      esc(d.salvoEm.slice(0, 16).replace("T", " ")) + " UTC. Não é a rede ao vivo. Para ver ao vivo, clique em Ver DRE.";
+    demoSalvoEm = esc(d.salvoEm.slice(0, 16).replace("T", " "));
+    $("aviso-demo").innerHTML = t("avisoDemo")(demoSalvoEm);
     montar(d.agente, d.movimentos);
     $("erro").textContent = "";
     history.replaceState(null, "", "?demo=1");
@@ -265,8 +344,8 @@ async function carregar(endereco) {
   $("aviso-demo").style.display = "none";
   if (!modoLocal) eventosDJ = []; // marcas do disjuntor so existem no modo local (ou na copia salva)
   $("erro").textContent = "";
-  if (!/^G[A-Z2-7]{55}$/.test(endereco)) { $("erro").textContent = "Endereço inválido. Ele começa com G e tem 56 letras/números."; return; }
-  $("erro").textContent = "Lendo a rede...";
+  if (!/^G[A-Z2-7]{55}$/.test(endereco)) { $("erro").textContent = t("enderecoInvalido"); return; }
+  $("erro").textContent = t("lendo");
   try {
     montar(endereco, await lerMovimentos(endereco));
     $("erro").textContent = "";
@@ -287,20 +366,29 @@ async function atualizarDisjuntor() {
     $("disjuntor").style.display = "block";
     $("dj-lp").textContent = e.limites.porPagamento.toFixed(2);
     $("dj-ld").textContent = e.limites.porDia.toFixed(2);
-    $("dj-status").textContent = e.pendentes ? "ESPERANDO O DONO" : "LIGADO";
+    $("dj-status").textContent = e.pendentes ? t("esperando") : t("ligado");
     $("dj-status").className = "valor " + (e.pendentes ? "amarelo" : "verde");
     $("dj-eventos").innerHTML = e.eventos.slice(0, 6).map((ev) => {
       const cor = ev.resultado === "BLOQUEADO" ? "vermelho" : ev.resultado === "PAGOU" ? "verde" : "amarelo";
-      return `<div class="evento"><b class="${cor}">${esc(ev.resultado)}</b> — pagamento de ${ev.valor.toFixed(2)} USDC · ${esc(ev.quando.slice(11, 19))} UTC
-        ${ev.motivos.length ? "<br><span class='amarelo'>" + ev.motivos.map(esc).join("; ") + "</span>" : ""}
-        ${ev.impacto ? "<br><span class='fraco'>" + esc(ev.impacto) + "</span>" : ""}</div>`;
-    }).join("") || '<div class="evento">Nenhum pagamento do agente ainda.</div>';
+      return `<div class="evento"><b class="${cor}">${esc(t("res")[ev.resultado] || ev.resultado)}</b> — ${t("pagamentoDe")(ev.valor.toFixed(2))} · ${esc(ev.quando.slice(11, 19))} UTC
+        ${ev.motivos.length ? "<br><span class='amarelo'>" + ev.motivos.map((m) => esc(trMotivo(m))).join("; ") + "</span>" : ""}
+        ${ev.impacto ? "<br><span class='fraco'>" + esc(trMotivo(ev.impacto)) + "</span>" : ""}</div>`;
+    }).join("") || '<div class="evento">' + t("nenhumPag") + '</div>';
     return e.agente;
   } catch { return false; }
 }
 
 $("form").addEventListener("submit", (ev) => { ev.preventDefault(); carregar($("endereco").value.trim()); });
 $("ver-demo").addEventListener("click", carregarDemo);
+$("idioma").addEventListener("click", () => {
+  idioma = idioma === "en" ? "pt" : "en";
+  try { localStorage.setItem("dre-idioma", idioma); } catch {}
+  aplicarIdioma();
+  if (ultimo) montar(ultimo.endereco, ultimo.movs);
+  if (demoSalvoEm && $("aviso-demo").style.display === "block") $("aviso-demo").innerHTML = t("avisoDemo")(demoSalvoEm);
+  atualizarDisjuntor();
+});
+aplicarIdioma();
 
 (async () => {
   if (new URLSearchParams(location.search).get("demo") === "1") { await atualizarDisjuntor(); return carregarDemo(); }

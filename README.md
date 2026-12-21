@@ -54,11 +54,11 @@ One day the agent starts buying a premium data feed at **0.50 USDC** per call (a
 
 The owner's phone shows exactly what is at stake:
 
-> **Pagar 0.50 USDC** — pagamento de 0.50 passa do limite de 0.05 por pagamento
-> *Se aprovar, o lucro de hoje vai de GANHO +0.24 para PERDA −0.26 USDC*
-> **[ APROVAR ]   [ NEGAR ]**
+> **Pay 0.50 USDC** — payment of 0.50 is above the per-payment limit of 0.05
+> *If approved, today's profit goes from PROFIT +0.24 to LOSS −0.26 USDC*
+> **[ APPROVE ]   [ DENY ]**
 
-If the owner approves on purpose, the dashboard marks that purchase **"autorizado pelo dono"** (approved by the owner), so a human decision is never confused with an agent mistake.
+If the owner approves on purpose, the dashboard marks that purchase **"approved by the owner"**, so a human decision is never confused with an agent mistake.
 
 ## Real results on testnet
 
@@ -88,8 +88,8 @@ Tested on testnet with real x402 payments: normal sale (paid), expensive purchas
               ok ◀────────────┼────────────▶ too big / over daily limit / profit < 0
           pay now             │                    │
                               │                    ▼
-                              │           Owner's phone: APROVAR / NEGAR
-                              │           (no answer in 90 s = NEGAR)
+                              │           Owner's phone: APPROVE / DENY
+                              │           (no answer in 90 s = DENY)
                               ▼
                Dashboard: revenue, expenses, profit, margin, per day,
                cumulative chart, where money went, breaker events
@@ -150,9 +150,11 @@ node dre.js G...  # income statement of any testnet address
 ## Dashboard
 
 - **Public mode** (GitHub Pages, any phone): paste any Stellar testnet address, or link to `?a=G...`. It reads the network straight from the browser — no server, no keys.
-- **Local mode** (`node servidores.js`, http://localhost:3001): the same page plus the circuit breaker live — status (LIGADO / ESPERANDO O DONO), limits, last decisions, and on the chart a **yellow dot** for purchases approved by the owner and a **red ✕** for payments the breaker blocked.
+- **Local mode** (`node servidores.js`, http://localhost:3001): the same page plus the circuit breaker live — status (ON / WAITING FOR OWNER), limits, last decisions, and on the chart a **yellow dot** for purchases approved by the owner and a **red ✕** for payments the breaker blocked.
 
-It shows: revenue, expenses, net profit (GANHO / PERDA), margin %, cumulative profit chart, where the money went, where revenue came from, income statement per day, and the full statement with x402 tags and transaction links.
+The dashboard and the phone page are in **English by default**, with a **PT** button for Portuguese (the author's language: GANHO = profit, PERDA = loss).
+
+It shows: revenue, expenses, net profit (PROFIT / LOSS), margin %, cumulative profit chart, where the money went, where revenue came from, income statement per day, and the full statement with x402 tags and transaction links.
 
 ## Status (honest)
 
@@ -189,7 +191,7 @@ It shows: revenue, expenses, net profit (GANHO / PERDA), margin %, cumulative pr
 | `src/stellar.js` | Stellar testnet: wallets, trustlines, USDC payments |
 | `src/x402.js` | x402: charge for a route; pay automatically when a route asks for payment |
 | `src/disjuntor.js` | Circuit breaker: limits and profit check before each payment |
-| `src/aprovacoes.js` | Phone approval page (APROVAR / NEGAR), private link with a secret key |
+| `src/aprovacoes.js` | Phone approval page (APPROVE / DENY, EN/PT), private link with a secret key |
 | `dre.js` | Reads the agent's USDC movements (normal and x402) and builds the income statement |
 | `servidores.js` | Supplier and agent paid services, dashboard, breaker events |
 | `cliente-x402.js` | Client buys a report through x402, then prints the agent's income statement |
