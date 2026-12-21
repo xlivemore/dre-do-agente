@@ -26,12 +26,12 @@ AI agents now **earn** USDC (selling a report, an answer, an API call) and **spe
 DRE do Agente gives the owner of such an agent three things:
 
 1. **See** — an income statement for the agent, read straight from the network: revenue, expenses, net profit, margin, per day, with every payment linked to its transaction.
-2. **Stop** — a circuit breaker that runs **before every payment** the agent makes. If the payment is too big, the daily budget would be passed, or the agent's profit would turn negative, the payment **does not happen** until the owner approves it on the phone.
+2. **Stop** — a circuit breaker that runs **before every payment** the agent makes. If the payment is too big, the daily budget would be passed, the agent's profit would turn negative, or **the purchase would make the sale it serves lose money**, the payment **does not happen** until the owner approves it on the phone.
 3. **Prove** — every number comes from real Stellar transactions, so anyone can verify it.
 
 ## The problem
 
-Most agent tools only track or cap what an agent **spends**. But an agent that sells services is a small business, and a business owner never looks only at expenses — they look at **profit**:
+Many agent tools track or cap what an agent **spends**. But an agent that sells services is a small business, and a business owner never looks only at expenses — they look at **profit**:
 
 - Is my agent paying for itself, or burning money?
 - Which day did it start losing money, and why?
@@ -50,13 +50,15 @@ One day the agent starts buying a premium data feed at **0.50 USDC** per call (a
 
 | 100 sales like that | Without a breaker | With DRE do Agente |
 |---|---|---|
-| Agent spends | 100 × 0.50 = **50.00 USDC** | **0.00** — the first 0.50 payment is above the 0.05 limit, so it is stopped and the owner is asked |
+| Agent spends | 100 × 0.50 = **50.00 USDC** | **0.00** — the first 0.50 purchase would make a 0.10 sale lose 0.40 (and is above the 0.05 limit), so it is stopped and the owner is asked |
 | Agent earns | 100 × 0.10 = 10.00 USDC | 0.00 — the agent cannot deliver, so **its client is not charged either** |
 | Result | **PERDA −40.00 USDC**, found later | **0.00 lost**, owner warned on the phone at the first attempt |
 
 The owner's phone shows exactly what is at stake:
 
-> **Pay 0.50 USDC** — payment of 0.50 is above the per-payment limit of 0.05
+> **Pay 0.50 USDC**
+> • the sale of 0.10 would lose money: costs 0.50, LOSS −0.40
+> • payment of 0.50 is above the per-payment limit of 0.05
 > *If approved, today's profit goes from PROFIT +0.24 to LOSS −0.26 USDC*
 > **[ APPROVE ]   [ DENY ]**
 
@@ -99,9 +101,9 @@ Payments the breaker **blocked** have no transaction — that is the point. They
 | Criterion | Where to check it |
 |---|---|
 | Working product (30) | Live dashboard (link above) reading real testnet payments; transactions in the table above; `npm test` green on GitHub Actions; full local run in about 5 minutes (Run it yourself) |
-| Innovation (25) | The breaker decides on **profit**, not only on spending: it stops a payment if the agent's profit would turn negative, shows the owner the impact on today's result, and marks owner-approved purchases apart from agent mistakes |
+| Innovation (25) | The breaker decides on **profit**, not only on spending: it knows the sale a purchase serves and stops a purchase that would make that sale lose money (even when total profit and limits are fine), stops a payment if total profit would turn negative, shows the owner the impact on today's result, and marks owner-approved purchases apart from agent mistakes |
 | Market fit (25) | For owners of AI agents that sell and buy through x402 on Stellar: an agent that earns is a small business, and the owner needs P&L and control before money is lost |
-| Code quality (20) | Small, readable Node.js modules; 11 offline tests (income statement, breaker rules, approve / deny / no answer, fail-closed, `protegerAgente`, translations) in CI; honest Limits section; AGPL-3.0 |
+| Code quality (20) | Small, readable Node.js modules; 14 offline tests (income statement, breaker rules, sale margin, simultaneous payments, approve / deny / no answer, fail-closed, `protegerAgente` inside the official x402 client, translations) in CI; honest Limits section; AGPL-3.0 |
 
 ## How it works
 
@@ -112,7 +114,7 @@ Payments the breaker **blocked** have no transaction — that is the point. They
                               ▼
                       Circuit breaker ── reads the agent's income statement (Horizon)
                               │
-              ok ◀────────────┼────────────▶ too big / over daily limit / profit < 0
+              ok ◀────────────┼────────────▶ sale would lose money / too big / over daily limit / profit < 0
           pay now             │                    │
                               │                    ▼
                               │           Owner's phone: APPROVE / DENY
@@ -129,10 +131,14 @@ Payments the breaker **blocked** have no transaction — that is the point. They
 
 ## Use it in your own agent
 
-If your agent already pays with an x402 client (`@x402/core`), one call adds the circuit breaker:
+If your agent already pays with an x402 client (`@x402/core`), one call adds the circuit breaker. Install it from GitHub (it is not on npm):
+
+```
+npm install github:xlivemore/dre-do-agente
+```
 
 ```js
-const { protegerAgente } = require("dre-do-agente"); // or require("./index") inside this repo
+const { protegerAgente, comVenda } = require("dre-do-agente");
 
 protegerAgente(client, {
   endereco: "G...your agent's Stellar address",
@@ -141,14 +147,22 @@ protegerAgente(client, {
 });
 ```
 
-From then on, before every payment the agent makes, the breaker reads the agent's income statement on Stellar and, if needed, asks the owner. Instead of the phone page you can pass `perguntarDono: async (request) => true | false` (for example, a chat message). A wrong configuration throws an error instead of running unprotected. `servidores.js` uses this same function.
+From then on, before every payment the agent makes, the breaker reads the agent's income statement on Stellar and, if needed, asks the owner.
+
+To let it check the **margin of each sale**, wrap the purchases that serve a sale:
+
+```js
+await comVenda(0.10, () => fetchPago(supplierUrl)); // this purchase serves a 0.10 sale
+```
+
+If the purchases for that sale would cost more than 0.10, the breaker stops them and tells the owner how much the sale would lose. Instead of the phone page you can pass `perguntarDono: async (request) => true | false` (for example, a chat message). A wrong configuration throws an error instead of running unprotected. `servidores.js` uses this same function.
 
 ## What this project does
 
 | | |
 |---|---|
 | Reads the agent's **revenue and expenses** from Stellar, including x402 payments | income statement per day, margin, where the money went |
-| Decides on **profit**, not only on spending | stops a payment if the agent's profit would turn negative, besides per-payment and daily limits |
+| Decides on **profit**, not only on spending | stops a purchase that would make the sale it serves lose money, and a payment that would turn total profit negative, besides per-payment and daily limits |
 | Shows the owner **the impact before approving** | "If approved, today's profit goes from PROFIT +0.07 to LOSS −0.43" |
 | Keeps **human decisions apart from agent mistakes** | purchases approved by the owner are marked on the chart and in the statement |
 | **Fails closed** | no answer in 90 s, or no network, means no payment |
@@ -226,20 +240,22 @@ It shows: revenue, expenses, net profit (PROFIT / LOSS), margin %, cumulative pr
 | Circuit breaker: per-payment limit, daily limit, profit check, phone approval | ✅ Working (tested: approve, deny, no answer) |
 | Today's-profit impact shown on the approval | ✅ Working |
 | Dashboard: public link and local mode with live breaker | ✅ Working (public link tested on a phone) |
-| Automated tests (`npm test`, offline) | ✅ 11 passing |
+| Automated tests (`npm test`, offline) | ✅ 14 passing |
 
 ## Limits (honest)
 
 - **The breaker protects an agent that runs this code.** It lives inside the agent's program. A limit enforced by the wallet itself (Stellar smart accounts with spending-limit policies) is the next step.
 - **Testnet only.** No real money is involved.
 - **The phone approval page needs the same Wi-Fi** as the computer running the agent.
-- **"Profit" is cash-based:** revenue minus expenses as they happen on the network. It does not yet match each sale to the purchase that served it (per-sale margin is on the roadmap).
+- **"Profit" is cash-based:** revenue minus expenses as they happen on the network. The per-sale check works when the agent wraps purchases with `comVenda`; the income statement itself does not yet split results per sale or endpoint.
+- **Simultaneous payments** are checked one at a time inside one agent process, and each approved payment is reserved for 60 seconds until it shows up in the network statement. Several separate processes sharing one wallet are not coordinated.
+- **"Today" is the UTC day** (it turns at 21:00 in Brazil). The dashboard shows times in UTC.
 - Breaker events are kept in memory while `servidores.js` runs.
 
 ## Roadmap
 
 1. Spending limit enforced by a Stellar smart account (passkey approval), not only by the agent's code.
-2. Per-sale and per-endpoint margin: "this endpoint earns +42%, that one loses −18%".
+2. Income statement per sale and per endpoint: "this endpoint earns +42%, that one loses −18%".
 3. Burn-rate and loop detection: "at this pace, today's budget ends in 18 minutes".
 4. Approval outside the same Wi-Fi (for example a Telegram bot, which needs no public server), using the `perguntarDono` option.
 5. Mainnet.
@@ -273,7 +289,7 @@ The author is Brazilian, so names and comments in the code are in Portuguese. Th
 | `cliente-x402.js` | Client buys a report through x402, then prints the agent's income statement |
 | `docs/index.html` | Dashboard (public on GitHub Pages; local mode adds the live breaker) |
 | `setup.js`, `demo.js` | Wallet setup and the agent's first sale |
-| `test/dre.test.js` | Automated tests (`npm test`): income statement, breaker rules, approve / deny / no answer, fail-closed, `protegerAgente`, translations |
+| `test/dre.test.js` | Automated tests (`npm test`): income statement, breaker rules, sale margin, simultaneous payments, approve / deny / no answer, fail-closed, `protegerAgente`, translations |
 | `salvar-demo.js` | Saves a copy of the agent's real payments for the dashboard's demo mode |
 | `exemplos/dre-xlm.js` | First prototype (XLM only) |
 
