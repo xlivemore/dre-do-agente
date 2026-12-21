@@ -16,7 +16,7 @@ Built for **Stellar Hacks: Full Orbit** (DoraHacks, December 2026). Runs on **St
 1. Open the [live dashboard](https://xlivemore.github.io/dre-do-agente/?a=GCTPH62K6H7IEAPBAEYCLKUTUZOYPOKKMJUSY5FSXWPYYWTQ2NUHB2DH) (phone or computer). It reads the agent's real testnet payments.
 2. Look at the totals (GANHO / PERDA, margin), then **DRE por dia**: the total is green, but one day is red.
 3. Click any **ver** in the statement: it opens the real transaction on stellar.expert.
-4. Click **Ver exemplo salvo** (or open [`?demo=1`](https://xlivemore.github.io/dre-do-agente/?demo=1)): a saved copy of the same real payments plus the circuit breaker's decisions, with the yellow dot (approved by the owner) and the red ✕ (blocked). It is clearly labeled as a copy, and it keeps working even if the testnet is reset.
+4. Click **Ver exemplo salvo** (or open [`?demo=1`](https://xlivemore.github.io/dre-do-agente/?demo=1)): a saved copy of the same real payments plus the circuit breaker's decisions (each with its reason), with the yellow dot (approved by the owner) and the red ✕ (blocked). It is clearly labeled as a copy, and it keeps working even if the testnet is reset.
 5. To see the breaker live and approve on your own phone, follow [Run it yourself](#run-it-yourself) (about 5 minutes).
 
 ## In one minute
@@ -103,7 +103,7 @@ Payments the breaker **blocked** have no transaction — that is the point. They
 | Working product (30) | Live dashboard (link above) reading real testnet payments; transactions in the table above; `npm test` green on GitHub Actions; full local run in about 5 minutes (Run it yourself) |
 | Innovation (25) | The breaker decides on **profit**, not only on spending: it knows the sale a purchase serves and stops a purchase that would make that sale lose money (even when total profit and limits are fine), stops a payment if total profit would turn negative, shows the owner the impact on today's result, and marks owner-approved purchases apart from agent mistakes |
 | Market fit (25) | For owners of AI agents that sell and buy through x402 on Stellar: an agent that earns is a small business, and the owner needs P&L and control before money is lost |
-| Code quality (20) | Small, readable Node.js modules; 14 offline tests (income statement, breaker rules, sale margin, simultaneous payments, approve / deny / no answer, fail-closed, `protegerAgente` inside the official x402 client, translations) in CI; honest Limits section; AGPL-3.0 |
+| Code quality (20) | Small, readable Node.js modules; 15 offline tests (income statement, breaker rules, sale margin, simultaneous payments, no double counting, approve / deny / no answer, fail-closed, `protegerAgente` inside the official x402 client, translations) in CI; honest Limits section; AGPL-3.0 |
 
 ## How it works
 
@@ -240,15 +240,15 @@ It shows: revenue, expenses, net profit (PROFIT / LOSS), margin %, cumulative pr
 | Circuit breaker: per-payment limit, daily limit, profit check, phone approval | ✅ Working (tested: approve, deny, no answer) |
 | Today's-profit impact shown on the approval | ✅ Working |
 | Dashboard: public link and local mode with live breaker | ✅ Working (public link tested on a phone) |
-| Automated tests (`npm test`, offline) | ✅ 14 passing |
+| Automated tests (`npm test`, offline) | ✅ 15 passing |
 
 ## Limits (honest)
 
 - **The breaker protects an agent that runs this code.** It lives inside the agent's program. A limit enforced by the wallet itself (Stellar smart accounts with spending-limit policies) is the next step.
 - **Testnet only.** No real money is involved.
 - **The phone approval page needs the same Wi-Fi** as the computer running the agent.
-- **"Profit" is cash-based:** revenue minus expenses as they happen on the network. The per-sale check works when the agent wraps purchases with `comVenda`; the income statement itself does not yet split results per sale or endpoint.
-- **Simultaneous payments** are checked one at a time inside one agent process, and each approved payment is reserved for 60 seconds until it shows up in the network statement. Several separate processes sharing one wallet are not coordinated.
+- **"Profit" is cash-based:** revenue minus expenses as they happen on the network. The per-sale check works when the agent wraps purchases with `comVenda`, and the sale price comes from the agent's own code (in this demo, the report price), not from the network; the income statement itself does not yet split results per sale or endpoint.
+- **Simultaneous payments** are checked one at a time inside one agent process, and each approved payment stays reserved until it shows up in the network statement (then it is counted once, from the statement; at most 5 minutes). Several separate processes sharing one wallet are not coordinated.
 - **"Today" is the UTC day** (it turns at 21:00 in Brazil). The dashboard shows times in UTC.
 - Breaker events are kept in memory while `servidores.js` runs.
 
