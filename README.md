@@ -66,15 +66,17 @@ If the owner approves on purpose, the dashboard marks that purchase **"approved 
 
 Agent address: `GCTPH62K6H7IEAPBAEYCLKUTUZOYPOKKMJUSY5FSXWPYYWTQ2NUHB2DH` ([open in the live dashboard](https://xlivemore.github.io/dre-do-agente/?a=GCTPH62K6H7IEAPBAEYCLKUTUZOYPOKKMJUSY5FSXWPYYWTQ2NUHB2DH)).
 
-As of 20 Dec 2026:
+As of 21 Dec 2026, 11:41 UTC (the same moment as the [saved demo copy](https://xlivemore.github.io/dre-do-agente/?demo=1); the live dashboard keeps changing as new tests run):
 
 ```
-RECEITA (revenue)    +5.40 USDC
-DESPESA (expenses)   -2.59 USDC
-LUCRO LIQUIDO        GANHO +2.81 USDC   (margin 52%)
+REVENUE        +5.60 USDC
+EXPENSES       -3.12 USDC
+NET PROFIT     PROFIT +2.48 USDC   (margin 44.3%)
 ```
 
-The dashboard also shows what a single total hides: **the total is green, but 20 Dec is red** (PERDA −0.26), because on that day the owner approved one 0.50 purchase for a 0.10 sale while testing the breaker.
+The per-day view shows what a single total hides: **the total is green, but 20 Dec and 21 Dec are red** (LOSS −0.26 and LOSS −0.33). On each of those days the owner approved, on the phone, one 0.50 purchase for a 0.10 sale while testing the breaker.
+
+Only the 21 Dec purchase carries the **"approved by the owner"** label: the breaker's decision log was added on the evening of 20 Dec, after that day's approval. We did not add the earlier one to the log afterwards.
 
 Tested on testnet with real x402 payments: normal sale (paid), expensive purchase **denied** on the phone, **approved** on the phone, and **no answer** (blocked after 90 seconds). In every blocked case the agent's client was not charged.
 
