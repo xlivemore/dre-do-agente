@@ -97,7 +97,7 @@ Tested on testnet with real x402 payments: normal sale (paid), expensive purchas
 
 - **Revenue and expenses** come from the agent's USDC movements on the network: normal payments and **x402 payments** (Soroban token transfers). They are classified by **who paid whom**, not by memos, so x402 payments (which have no memo) are counted.
 - **Only official Circle USDC** counts. A fake token called "USDC" from another issuer, and XLM, are ignored. Network fees (fractions of a cent in XLM) are left out.
-- **The breaker** uses the official x402 client hook that runs before a payment is created. Returning "abort" means the payment is never signed. It **fails closed**: if it cannot read the network, the payment does not happen.
+- **The breaker** uses the official x402 client hook that runs before a payment is created. Returning "abort" means the payment is never signed. It **fails closed**: if it cannot read the network, the payment does not happen, and **no answer from the owner within 90 seconds = payment blocked**. When in doubt, the agent does not pay.
 - **If the agent cannot deliver** (payment denied, supplier down), it answers an error, and its own client is not charged.
 
 ## Why Stellar
@@ -190,6 +190,21 @@ It shows: revenue, expenses, net profit (PROFIT / LOSS), margin %, cumulative pr
 3. Burn-rate and loop detection: "at this pace, today's budget ends in 18 minutes".
 4. Approval through a hosted page or messaging app, not only on the same Wi-Fi.
 5. Mainnet.
+
+## Glossary (the code is in Portuguese)
+
+The author is Brazilian, so names and comments in the code are in Portuguese. The screens are in English.
+
+| Portuguese | English |
+|---|---|
+| DRE (Demonstração do Resultado) | income statement / P&L |
+| receita / despesa / lucro | revenue / expense / profit |
+| GANHO / PERDA | PROFIT / LOSS |
+| disjuntor | circuit breaker |
+| agente / cliente / fornecedor | agent / client / supplier |
+| carteira | wallet |
+| aprovar / negar / dono | approve / deny / owner |
+| limite por pagamento / por dia | per-payment / daily limit |
 
 ## Project structure
 
