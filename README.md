@@ -78,6 +78,29 @@ The dashboard also shows what a single total hides: **the total is green, but 20
 
 Tested on testnet with real x402 payments: normal sale (paid), expensive purchase **denied** on the phone, **approved** on the phone, and **no answer** (blocked after 90 seconds). In every blocked case the agent's client was not charged.
 
+## On-chain evidence (Stellar testnet)
+
+Agent: [`GCTPH62K…NUHB2DH`](https://stellar.expert/explorer/testnet/account/GCTPH62K6H7IEAPBAEYCLKUTUZOYPOKKMJUSY5FSXWPYYWTQ2NUHB2DH) · USDC: Circle testnet (`GBBD47…LFLA5`). Every transaction of the agent is also listed, with links, in the [live dashboard](https://xlivemore.github.io/dre-do-agente/?a=GCTPH62K6H7IEAPBAEYCLKUTUZOYPOKKMJUSY5FSXWPYYWTQ2NUHB2DH).
+
+| What | Amount | Transaction |
+|---|---|---|
+| Classic USDC payment: client → agent (revenue) | +5.00 | [`555aa30142…`](https://stellar.expert/explorer/testnet/tx/555aa30142bb8ca799f41204bb14bce7adf498df90d81ed4b7826e7a93a78aa4) |
+| First x402 purchase: agent → supplier, data (expense) | −0.03 | [`a741758523…`](https://stellar.expert/explorer/testnet/tx/a7417585238be5886c369badd4a29989c5b0d4ea343496408a32b4419c926e2f) |
+| First x402 sale: client → agent, report (revenue) | +0.10 | [`c49e70c8c2…`](https://stellar.expert/explorer/testnet/tx/c49e70c8c236621f3425de753575b523b641abb9a09aeb98d6dcf6960d09b0eb) |
+| Expensive purchase **approved by the owner on the phone** (breaker had stopped it) | −0.50 | [`c918d48e75…`](https://stellar.expert/explorer/testnet/tx/c918d48e75ee7754e3fbf1b9cb6958799aa60136417387dbe3df8de149470b18) |
+| The sale that needed it (sold at a loss, on purpose, to test) | +0.10 | [`dd41aafc9b…`](https://stellar.expert/explorer/testnet/tx/dd41aafc9b369131004e550a6414e004f3cc095d164e2ec4fb537515d39db839) |
+
+Payments the breaker **blocked** have no transaction — that is the point. They appear as a red ✕ in the [demo copy](https://xlivemore.github.io/dre-do-agente/?demo=1), saved from the agent's own log.
+
+## For judges: criteria → where to verify
+
+| Criterion | Where to check it |
+|---|---|
+| Working product (30) | Live dashboard (link above) reading real testnet payments; transactions in the table above; `npm test` green on GitHub Actions; full local run in about 5 minutes (Run it yourself) |
+| Innovation (25) | The breaker decides on **profit**, not only on spending: it stops a payment if the agent's profit would turn negative, shows the owner the impact on today's result, and marks owner-approved purchases apart from agent mistakes |
+| Market fit (25) | For owners of AI agents that sell and buy through x402 on Stellar: an agent that earns is a small business, and the owner needs P&L and control before money is lost |
+| Code quality (20) | Small, readable Node.js modules; 9 offline tests (income statement, breaker rules, fail-closed, translations) in CI; honest Limits section; AGPL-3.0 |
+
 ## How it works
 
 ```
