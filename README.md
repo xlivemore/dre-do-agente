@@ -99,7 +99,7 @@ Payments the breaker **blocked** have no transaction — that is the point. They
 | Working product (30) | Live dashboard (link above) reading real testnet payments; transactions in the table above; `npm test` green on GitHub Actions; full local run in about 5 minutes (Run it yourself) |
 | Innovation (25) | The breaker decides on **profit**, not only on spending: it stops a payment if the agent's profit would turn negative, shows the owner the impact on today's result, and marks owner-approved purchases apart from agent mistakes |
 | Market fit (25) | For owners of AI agents that sell and buy through x402 on Stellar: an agent that earns is a small business, and the owner needs P&L and control before money is lost |
-| Code quality (20) | Small, readable Node.js modules; 9 offline tests (income statement, breaker rules, fail-closed, translations) in CI; honest Limits section; AGPL-3.0 |
+| Code quality (20) | Small, readable Node.js modules; 10 offline tests (income statement, breaker rules, approve / deny / no answer, fail-closed, translations) in CI; honest Limits section; AGPL-3.0 |
 
 ## How it works
 
@@ -198,7 +198,7 @@ It shows: revenue, expenses, net profit (PROFIT / LOSS), margin %, cumulative pr
 | Circuit breaker: per-payment limit, daily limit, profit check, phone approval | ✅ Working (tested: approve, deny, no answer) |
 | Today's-profit impact shown on the approval | ✅ Working |
 | Dashboard: public link and local mode with live breaker | ✅ Working (public link tested on a phone) |
-| Automated tests (`npm test`, offline) | ✅ 9 passing |
+| Automated tests (`npm test`, offline) | ✅ 10 passing |
 
 ## Limits (honest)
 
@@ -244,7 +244,7 @@ The author is Brazilian, so names and comments in the code are in Portuguese. Th
 | `cliente-x402.js` | Client buys a report through x402, then prints the agent's income statement |
 | `docs/index.html` | Dashboard (public on GitHub Pages; local mode adds the live breaker) |
 | `setup.js`, `demo.js` | Wallet setup and the agent's first sale |
-| `test/dre.test.js` | Automated tests (`npm test`): income statement, breaker rules, fail-closed, translations |
+| `test/dre.test.js` | Automated tests (`npm test`): income statement, breaker rules, approve / deny / no answer, fail-closed, translations |
 | `salvar-demo.js` | Saves a copy of the agent's real payments for the dashboard's demo mode |
 | `exemplos/dre-xlm.js` | First prototype (XLM only) |
 
@@ -252,7 +252,7 @@ The author is Brazilian, so names and comments in the code are in Portuguese. Th
 
 Copyright (C) 2026 Iranilton Ribas Caires.
 
-Free software under the **GNU Affero General Public License v3.0** (AGPL-3.0), see [LICENSE](LICENSE). You can use, study and change it; if you distribute it or offer it as a network service, you must keep it open under the same license and credit the author.
+Free software under the **GNU Affero General Public License v3.0** (AGPL-3.0), see [LICENSE](LICENSE). Why AGPL: anyone can use and build on it, but a company that runs it as a hosted service must also share its changes — the same idea as Linux and the GPL family. You can use, study and change it; if you distribute it or offer it as a network service, you must keep it open under the same license and credit the author.
 
 ## Author
 

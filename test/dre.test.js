@@ -103,3 +103,15 @@ test("Pagina do celular: traduz os motivos para o ingles", () => {
     "If approved, today's profit goes from PROFIT +0.24 to LOSS -0.26 USDC");
   assert.equal(traduzir("qualquer texto", "pt"), "qualquer texto");
 });
+
+test("Pagina do celular: sem resposta em 90 segundos = NEGADO (pagamento bloqueado)", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const { perguntarDono, quantosPendentes } = require("../src/aprovacoes");
+  const resposta = perguntarDono({ valor: 0.5, para: FO, motivos: ["teste"], lucroTxt: "GANHO +1.00" });
+  assert.equal(quantosPendentes(), 1);
+  t.mock.timers.tick(89 * 1000);
+  assert.equal(quantosPendentes(), 1, "ainda esperando o dono aos 89 s");
+  t.mock.timers.tick(1000);
+  assert.equal(await resposta, false);
+  assert.equal(quantosPendentes(), 0);
+});
