@@ -1,6 +1,6 @@
 {
  "agente": "GCTPH62K6H7IEAPBAEYCLKUTUZOYPOKKMJUSY5FSXWPYYWTQ2NUHB2DH",
- "salvoEm": "2026-12-21T03:37:18.309Z",
+ "salvoEm": "2026-12-21T11:41:11.484Z",
  "rede": "stellar testnet",
  "movimentos": [
   {
@@ -98,13 +98,29 @@
    "via": "x402",
    "hash": "3a7375cac089e7b614813b8b0a7388834aada0542de9a17b2248473a2639e90c",
    "quando": "2026-12-21T03:25:31Z"
+  },
+  {
+   "de": "GCTPH62K6H7IEAPBAEYCLKUTUZOYPOKKMJUSY5FSXWPYYWTQ2NUHB2DH",
+   "para": "GB2TVG3DHINPYKULPVUDEWJY35GIGFRPURRGJLL7YESB3QUGRW7DCI2H",
+   "valor": 0.5,
+   "via": "x402",
+   "hash": "c918d48e75ee7754e3fbf1b9cb6958799aa60136417387dbe3df8de149470b18",
+   "quando": "2026-12-21T11:40:26Z"
+  },
+  {
+   "de": "GA5PT6V3H636YJY37AFRCLHEFKGBJRAMPJE2BJ5Z6RFVPWMJH22Y7OZH",
+   "para": "GCTPH62K6H7IEAPBAEYCLKUTUZOYPOKKMJUSY5FSXWPYYWTQ2NUHB2DH",
+   "valor": 0.1,
+   "via": "x402",
+   "hash": "dd41aafc9b369131004e550a6414e004f3cc095d164e2ec4fb537515d39db839",
+   "quando": "2026-12-21T11:40:31Z"
   }
  ],
  "eventos": [
   {
-   "quando": "2026-12-21T03:27:22.549Z",
+   "quando": "2026-12-21T11:40:19.551Z",
    "valor": 0.5,
-   "resultado": "BLOQUEADO",
+   "resultado": "APROVADO PELO DONO",
    "motivos": [
     "pagamento de 0.50 passa do limite de 0.05 por pagamento"
    ],
@@ -112,20 +128,13 @@
    "para": "GB2TVG3DHINPYKULPVUDEWJY35GIGFRPURRGJLL7YESB3QUGRW7DCI2H"
   },
   {
-   "quando": "2026-12-21T03:25:20.544Z",
-   "valor": 0.03,
-   "resultado": "PAGOU",
-   "motivos": [],
-   "para": "GB2TVG3DHINPYKULPVUDEWJY35GIGFRPURRGJLL7YESB3QUGRW7DCI2H"
-  },
-  {
-   "quando": "2026-12-21T03:22:53.571Z",
+   "quando": "2026-12-21T11:37:18.798Z",
    "valor": 0.5,
    "resultado": "BLOQUEADO",
    "motivos": [
     "pagamento de 0.50 passa do limite de 0.05 por pagamento"
    ],
-   "impacto": "Se aprovar, o lucro de hoje vai de GANHO +0.00 para PERDA -0.50 USDC",
+   "impacto": "Se aprovar, o lucro de hoje vai de GANHO +0.07 para PERDA -0.43 USDC",
    "para": "GB2TVG3DHINPYKULPVUDEWJY35GIGFRPURRGJLL7YESB3QUGRW7DCI2H"
   }
  ]
