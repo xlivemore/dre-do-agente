@@ -1,11 +1,21 @@
 # DRE do Agente — Profit & Loss + circuit breaker for AI agents on Stellar
 
+**For owners and developers of AI agents that earn and spend USDC on Stellar (x402):** see whether your agent makes money, and stop a bad payment before it happens — with approval on your phone.
+
 > "DRE" is the Brazilian name for an income statement (*Demonstração do Resultado do Exercício*): revenue − expenses = net profit.
 
 **Live dashboard (no install, works on a phone):**
 **https://xlivemore.github.io/dre-do-agente/?a=GCTPH62K6H7IEAPBAEYCLKUTUZOYPOKKMJUSY5FSXWPYYWTQ2NUHB2DH**
 
 Built for **Stellar Hacks: Full Orbit** (DoraHacks, December 2026). Runs on **Stellar testnet** with **Circle testnet USDC**. Everything below can be checked on the network.
+
+## How to evaluate in 2 minutes
+
+1. Open the [live dashboard](https://xlivemore.github.io/dre-do-agente/?a=GCTPH62K6H7IEAPBAEYCLKUTUZOYPOKKMJUSY5FSXWPYYWTQ2NUHB2DH) (phone or computer). It reads the agent's real testnet payments.
+2. Look at the totals (GANHO / PERDA, margin), then **DRE por dia**: the total is green, but one day is red.
+3. Click any **ver** in the statement: it opens the real transaction on stellar.expert.
+4. Click **Ver exemplo salvo** (or open [`?demo=1`](https://xlivemore.github.io/dre-do-agente/?demo=1)): a saved copy of the same real payments plus the circuit breaker's decisions, with the yellow dot (approved by the owner) and the red ✕ (blocked). It is clearly labeled as a copy, and it keeps working even if the testnet is reset.
+5. To see the breaker live and approve on your own phone, follow [Run it yourself](#run-it-yourself) (about 5 minutes).
 
 ## In one minute
 
@@ -133,6 +143,8 @@ node dre.js       # income statement of the saved agent in the terminal
 node dre.js G...  # income statement of any testnet address
 ```
 
+**Saved copy for the dashboard:** `node salvar-demo.js` saves the agent's real payments (and, if `servidores.js` is running, the breaker's decisions) to `docs/demo.json`, shown by the dashboard with `?demo=1`.
+
 **Settings** (environment variables): `LIMITE_POR_PAGAMENTO` (default 0.05), `LIMITE_DIA` (default 1.00), `X402_FACILITADOR` (default `https://www.x402.org/facilitator`, the public testnet facilitator).
 
 ## Dashboard
@@ -183,6 +195,7 @@ It shows: revenue, expenses, net profit (GANHO / PERDA), margin %, cumulative pr
 | `cliente-x402.js` | Client buys a report through x402, then prints the agent's income statement |
 | `docs/index.html` | Dashboard (public on GitHub Pages; local mode adds the live breaker) |
 | `setup.js`, `demo.js` | Wallet setup and a simple payment demo |
+| `salvar-demo.js` | Saves a copy of the agent's real payments for the dashboard's demo mode |
 | `exemplos/dre-xlm.js` | First prototype (XLM only) |
 
 ## License

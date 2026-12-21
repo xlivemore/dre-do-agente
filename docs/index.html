@@ -42,6 +42,9 @@
   .lista li:last-child { border-bottom:0 }
   .tag.dono { background:#3a2a00; color:#ffd166 }
   .fraco { color:var(--fraco) }
+  .aviso-demo { display:none; background:#3a2a00; border:2px solid var(--amarelo); color:#ffd166; border-radius:12px; padding:12px 14px; margin:10px 0 4px; font-size:14px }
+  .botao-sec { background:#2a2f3a; font-size:14px; padding:10px 14px }
+  .v2 { background:var(--card); border:1px dashed var(--borda); border-radius:12px; padding:12px 14px; margin-top:26px; font-size:13px; color:var(--fraco) }
 </style>
 </head>
 <body>
@@ -54,6 +57,8 @@
     <button>Ver DRE</button>
   </form>
   <div class="erro" id="erro"></div>
+  <div class="aviso-demo" id="aviso-demo"></div>
+  <p style="margin:6px 0 0"><button class="botao-sec" id="ver-demo" type="button">Ver exemplo salvo (cópia real de testes)</button></p>
 
   <section id="disjuntor">
     <h2>Disjuntor (ao vivo)</h2>
@@ -96,6 +101,8 @@
     </table></div>
   </section>
 
+  <div class="v2"><b>Ainda não incluído (próxima versão):</b> limite de gasto aplicado pela própria carteira (smart account com passkey), margem por venda e por endpoint, velocidade de queima e detecção de loop, aprovação fora do mesmo Wi-Fi, mainnet.</div>
+
   <p class="nota">Só USDC oficial da Circle (emissor GBBD47...LFLA5) entra no DRE. Outros tokens e XLM ficam fora; taxas de rede são frações de centavo. Datas em UTC. Código aberto (AGPL-3.0): github.com/xlivemore/dre-do-agente</p>
 </main>
 
@@ -109,6 +116,7 @@ const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 
 let eventosDJ = [];      // decisoes do disjuntor (so no modo local)
 let ultimo = null;       // ultimo endereco/movimentos carregados
+let modoLocal = false;   // true quando roda junto com "node servidores.js"
 
 // GANHO +x / PERDA -x, sem depender do sinal de menos
 const dinheiro = (v) => (v >= 0 ? "GANHO +" : "PERDA -") + Math.abs(v).toFixed(2);
@@ -121,7 +129,7 @@ async function lerMovimentos(endereco) {
   let url = HORIZON + "/accounts/" + endereco + "/payments?order=asc&limit=200";
   for (let paginas = 0; paginas < 25; paginas++) {
     const r = await fetch(url);
-    if (r.status === 404) throw new Error("Essa conta não existe na testnet.");
+    if (r.status === 404) throw new Error("Essa conta não existe na testnet (a testnet é apagada de tempos em tempos). Use o botão \"Ver exemplo salvo\".");
     if (!r.ok) throw new Error("A rede respondeu " + r.status + ". Tente de novo.");
     const j = await r.json();
     const recs = j._embedded.records;
@@ -177,7 +185,7 @@ function grafico(endereco, movs) {
       const dono = p.m && p.m.para !== endereco && autorizadaPeloDono(p.m);
       s += `<circle cx="${X(i)}" cy="${Y(p.y)}" r="${dono ? 6 : 3}" fill="${dono ? "#f4b400" : cor}"><title>${p.m.para === endereco ? "+" : "-"}${p.m.valor.toFixed(2)} · ${esc(p.m.quando.slice(0, 16).replace("T", " "))}${dono ? " · autorizado pelo dono" : ""}</title></circle>`;
       const dia = p.m.quando.slice(5, 10);
-      if (dia !== diaAnterior) { s += `<text x="${X(i)}" y="${H - 8}" fill="#9aa0a6" font-size="11" text-anchor="middle">${dia.split("-").reverse().join("/")}</text>`; diaAnterior = dia; }
+      if (dia !== diaAnterior) { if (diaAnterior) s += `<line x1="${X(i) - 0.5 * (X(1) - X(0))}" x2="${X(i) - 0.5 * (X(1) - X(0))}" y1="${M.c}" y2="${H - M.b}" stroke="#3a3f4a" stroke-dasharray="2 4"/>`; s += `<text x="${X(i)}" y="${H - 8}" fill="#9aa0a6" font-size="11" text-anchor="middle">${dia.split("-").reverse().join("/")}</text>`; diaAnterior = dia; }
     }
   });
   // Bloqueios do disjuntor: nao geram transacao, entao marcamos um X no momento em que aconteceram.
@@ -235,7 +243,27 @@ function montar(endereco, movs) {
   $("resultado").hidden = false;
 }
 
+// Modo demo: copia salva dos pagamentos reais (docs/demo.json), gerada por "node salvar-demo.js".
+async function carregarDemo() {
+  $("erro").textContent = "Abrindo a cópia salva...";
+  try {
+    const r = await fetch("demo.json", { cache: "no-store" });
+    if (!r.ok) throw new Error("Cópia de exemplo ainda não publicada.");
+    const d = await r.json();
+    eventosDJ = d.eventos || [];
+    $("endereco").value = d.agente;
+    $("aviso-demo").style.display = "block";
+    $("aviso-demo").innerHTML = "<b>DEMONSTRAÇÃO:</b> cópia salva dos pagamentos reais deste agente na testnet em " +
+      esc(d.salvoEm.slice(0, 16).replace("T", " ")) + " UTC. Não é a rede ao vivo. Para ver ao vivo, clique em Ver DRE.";
+    montar(d.agente, d.movimentos);
+    $("erro").textContent = "";
+    history.replaceState(null, "", "?demo=1");
+  } catch (e) { $("erro").textContent = e.message; }
+}
+
 async function carregar(endereco) {
+  $("aviso-demo").style.display = "none";
+  if (!modoLocal) eventosDJ = []; // marcas do disjuntor so existem no modo local (ou na copia salva)
   $("erro").textContent = "";
   if (!/^G[A-Z2-7]{55}$/.test(endereco)) { $("erro").textContent = "Endereço inválido. Ele começa com G e tem 56 letras/números."; return; }
   $("erro").textContent = "Lendo a rede...";
@@ -255,6 +283,7 @@ async function atualizarDisjuntor() {
     const mudou = e.eventos.length !== eventosDJ.length || (e.eventos[0] && eventosDJ[0] && e.eventos[0].quando !== eventosDJ[0].quando);
     eventosDJ = e.eventos;
     if (mudou && ultimo) carregar(ultimo.endereco);
+    modoLocal = true;
     $("disjuntor").style.display = "block";
     $("dj-lp").textContent = e.limites.porPagamento.toFixed(2);
     $("dj-ld").textContent = e.limites.porDia.toFixed(2);
@@ -271,8 +300,10 @@ async function atualizarDisjuntor() {
 }
 
 $("form").addEventListener("submit", (ev) => { ev.preventDefault(); carregar($("endereco").value.trim()); });
+$("ver-demo").addEventListener("click", carregarDemo);
 
 (async () => {
+  if (new URLSearchParams(location.search).get("demo") === "1") { await atualizarDisjuntor(); return carregarDemo(); }
   const doLink = new URLSearchParams(location.search).get("a");
   const agenteLocal = await atualizarDisjuntor();
   const inicial = doLink || agenteLocal;
