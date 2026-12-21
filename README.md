@@ -101,7 +101,7 @@ Payments the breaker **blocked** have no transaction — that is the point. They
 | Working product (30) | Live dashboard (link above) reading real testnet payments; transactions in the table above; `npm test` green on GitHub Actions; full local run in about 5 minutes (Run it yourself) |
 | Innovation (25) | The breaker decides on **profit**, not only on spending: it stops a payment if the agent's profit would turn negative, shows the owner the impact on today's result, and marks owner-approved purchases apart from agent mistakes |
 | Market fit (25) | For owners of AI agents that sell and buy through x402 on Stellar: an agent that earns is a small business, and the owner needs P&L and control before money is lost |
-| Code quality (20) | Small, readable Node.js modules; 10 offline tests (income statement, breaker rules, approve / deny / no answer, fail-closed, translations) in CI; honest Limits section; AGPL-3.0 |
+| Code quality (20) | Small, readable Node.js modules; 11 offline tests (income statement, breaker rules, approve / deny / no answer, fail-closed, `protegerAgente`, translations) in CI; honest Limits section; AGPL-3.0 |
 
 ## How it works
 
@@ -126,6 +126,32 @@ Payments the breaker **blocked** have no transaction — that is the point. They
 - **Only official Circle USDC** counts. A fake token called "USDC" from another issuer, and XLM, are ignored. Network fees (fractions of a cent in XLM) are left out.
 - **The breaker** uses the official x402 client hook that runs before a payment is created. Returning "abort" means the payment is never signed. It **fails closed**: if it cannot read the network, the payment does not happen, and **no answer from the owner within 90 seconds = payment blocked**. When in doubt, the agent does not pay.
 - **If the agent cannot deliver** (payment denied, supplier down), it answers an error, and its own client is not charged.
+
+## Use it in your own agent
+
+If your agent already pays with an x402 client (`@x402/core`), one call adds the circuit breaker:
+
+```js
+const { protegerAgente } = require("dre-do-agente"); // or require("./index") inside this repo
+
+protegerAgente(client, {
+  endereco: "G...your agent's Stellar address",
+  limites: { porPagamento: 0.05, porDia: 1.0 },   // USDC
+  app,                                             // optional: your Express app, to serve the phone approval page
+});
+```
+
+From then on, before every payment the agent makes, the breaker reads the agent's income statement on Stellar and, if needed, asks the owner. Instead of the phone page you can pass `perguntarDono: async (request) => true | false` (for example, a chat message). A wrong configuration throws an error instead of running unprotected. `servidores.js` uses this same function.
+
+## What this project does
+
+| | |
+|---|---|
+| Reads the agent's **revenue and expenses** from Stellar, including x402 payments | income statement per day, margin, where the money went |
+| Decides on **profit**, not only on spending | stops a payment if the agent's profit would turn negative, besides per-payment and daily limits |
+| Shows the owner **the impact before approving** | "If approved, today's profit goes from PROFIT +0.07 to LOSS −0.43" |
+| Keeps **human decisions apart from agent mistakes** | purchases approved by the owner are marked on the chart and in the statement |
+| **Fails closed** | no answer in 90 s, or no network, means no payment |
 
 ## Why Stellar
 
@@ -200,7 +226,7 @@ It shows: revenue, expenses, net profit (PROFIT / LOSS), margin %, cumulative pr
 | Circuit breaker: per-payment limit, daily limit, profit check, phone approval | ✅ Working (tested: approve, deny, no answer) |
 | Today's-profit impact shown on the approval | ✅ Working |
 | Dashboard: public link and local mode with live breaker | ✅ Working (public link tested on a phone) |
-| Automated tests (`npm test`, offline) | ✅ 10 passing |
+| Automated tests (`npm test`, offline) | ✅ 11 passing |
 
 ## Limits (honest)
 
@@ -215,7 +241,7 @@ It shows: revenue, expenses, net profit (PROFIT / LOSS), margin %, cumulative pr
 1. Spending limit enforced by a Stellar smart account (passkey approval), not only by the agent's code.
 2. Per-sale and per-endpoint margin: "this endpoint earns +42%, that one loses −18%".
 3. Burn-rate and loop detection: "at this pace, today's budget ends in 18 minutes".
-4. Approval through a hosted page or messaging app, not only on the same Wi-Fi.
+4. Approval outside the same Wi-Fi (for example a Telegram bot, which needs no public server), using the `perguntarDono` option.
 5. Mainnet.
 
 ## Glossary (the code is in Portuguese)
@@ -239,6 +265,7 @@ The author is Brazilian, so names and comments in the code are in Portuguese. Th
 |---|---|
 | `src/stellar.js` | Stellar testnet: wallets, trustlines, USDC payments |
 | `src/x402.js` | x402: charge for a route; pay automatically when a route asks for payment |
+| `index.js`, `src/proteger.js` | `protegerAgente()`: plug the breaker into any x402 client |
 | `src/disjuntor.js` | Circuit breaker: limits and profit check before each payment |
 | `src/aprovacoes.js` | Phone approval page (APPROVE / DENY, EN/PT), private link with a secret key |
 | `dre.js` | Reads the agent's USDC movements (normal and x402) and builds the income statement |
@@ -246,7 +273,7 @@ The author is Brazilian, so names and comments in the code are in Portuguese. Th
 | `cliente-x402.js` | Client buys a report through x402, then prints the agent's income statement |
 | `docs/index.html` | Dashboard (public on GitHub Pages; local mode adds the live breaker) |
 | `setup.js`, `demo.js` | Wallet setup and the agent's first sale |
-| `test/dre.test.js` | Automated tests (`npm test`): income statement, breaker rules, approve / deny / no answer, fail-closed, translations |
+| `test/dre.test.js` | Automated tests (`npm test`): income statement, breaker rules, approve / deny / no answer, fail-closed, `protegerAgente`, translations |
 | `salvar-demo.js` | Saves a copy of the agent's real payments for the dashboard's demo mode |
 | `exemplos/dre-xlm.js` | First prototype (XLM only) |
 
