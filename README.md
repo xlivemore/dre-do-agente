@@ -2,6 +2,9 @@
 
 [![tests](https://github.com/xlivemore/dre-do-agente/actions/workflows/test.yml/badge.svg)](https://github.com/xlivemore/dre-do-agente/actions/workflows/test.yml)
 
+**Spending guards for AI agents already exist. They ask: "is my agent spending too much?"**
+**DRE do Agente asks a question I did not find any other tool asking: "is my agent making money?"** It reads the agent's revenue and expenses on Stellar and stops, before it happens, a payment that would make a sale lose money, even when the agent is profitable overall. See [what is different](#related-work-what-is-different).
+
 **For owners and developers of AI agents that earn and spend USDC on Stellar (x402):** see whether your agent makes money, and stop a bad payment before it happens — with approval on your phone.
 
 > "DRE" is the Brazilian name for an income statement (*Demonstração do Resultado do Exercício*): revenue − expenses = net profit.
