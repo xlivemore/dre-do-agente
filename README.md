@@ -24,6 +24,14 @@ Built for **Stellar Hacks: Full Orbit** (DoraHacks, December 2026). Runs on **St
 4. Click **View saved example** (or open [`?demo=1`](https://xlivemore.github.io/dre-do-agente/?demo=1)): a saved copy of the same real payments plus the circuit breaker's decisions (each with its reason), with the yellow dot (approved by the owner) and the red ✕ (blocked). It is clearly labeled as a copy, and it keeps working even if the testnet is reset.
 5. To see the breaker live and approve on your own phone, follow [Run it yourself](#run-it-yourself) (about 5 minutes).
 
+## Why I built this
+
+I am an elevator maintenance technician. Every elevator has a **safety circuit**: if something is about to go wrong, it stops the car first and asks questions later. Nobody waits for the accident to read the report.
+
+Then I looked at AI agents that pay with x402. Imagine an agent that sells reports for 10 cents and buys data from another API to make each one. One day the data gets more expensive, or the agent picks a premium source by mistake, and now **every sale loses money**. The wallet balance still looks fine for days. By the time you notice, the money is gone.
+
+So I built the two things I would want as the owner of that agent: an **income statement** that shows whether it really makes money, and a **safety circuit** that stops a bad payment before it happens and asks me on my phone.
+
 ## In one minute
 
 AI agents now **earn** USDC (selling a report, an answer, an API call) and **spend** USDC (paying for data, tools, other agents) on their own, through [x402](https://developers.stellar.org/docs/build/apps/x402) on Stellar.
@@ -292,4 +300,6 @@ Free software under the **GNU Affero General Public License v3.0** (AGPL-3.0), s
 
 ## Author
 
-Iranilton Ribas Caires (Brazil) — electrician and automation technician learning to build with AI and blockchain. Built with the help of AI coding assistants.
+**Iranilton Ribas Caires** (Santos, Brazil) — elevator maintenance technician at a multinational company and self-taught developer. I build electronics and IoT automation with Arduino as a hobby, and this is my first project with AI agents and blockchain.
+
+I built it with the help of AI coding assistants, and I checked every number on the real Stellar testnet. Feedback and issues are welcome.
