@@ -1,421 +1,447 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DRE do agente</title>
+<title>DRE do Agente — P&amp;L for AI agents</title>
 <style>
-  :root { --fundo:#0f1115; --card:#181b22; --borda:#2a2f3a; --texto:#e8eaed; --fraco:#9aa0a6; --verde:#2ecc71; --vermelho:#ff5a5a; --amarelo:#f4b400; }
+  :root { --bg:#0f1115; --card:#181b22; --border:#2a2f3a; --text:#e8eaed; --muted:#9aa0a6; --green:#2ecc71; --red:#ff5a5a; --yellow:#f4b400; }
   * { box-sizing:border-box }
-  body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--fundo); color:var(--texto) }
+  body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text) }
   main { max-width:960px; margin:0 auto; padding:20px 16px 48px }
   h1 { font-size:24px; margin:0 0 4px }
-  .sub { color:var(--fraco); margin:0 0 18px; font-size:14px }
+  .sub { color:var(--muted); margin:0 0 18px; font-size:14px }
   form { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px }
-  input { flex:1; min-width:240px; padding:12px; border-radius:10px; border:1px solid var(--borda); background:var(--card); color:var(--texto); font-family:ui-monospace,monospace; font-size:13px }
+  input { flex:1; min-width:240px; padding:12px; border-radius:10px; border:1px solid var(--border); background:var(--card); color:var(--text); font-family:ui-monospace,monospace; font-size:13px }
   button { padding:12px 18px; border-radius:10px; border:0; background:#3b82f6; color:#fff; font-weight:700; font-size:15px; cursor:pointer }
-  .erro { color:var(--vermelho); min-height:20px; font-size:14px }
+  .error { color:var(--red); min-height:20px; font-size:14px }
   .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin:12px 0 20px }
-  .card { background:var(--card); border:1px solid var(--borda); border-radius:14px; padding:16px }
-  .rotulo { color:var(--fraco); font-size:13px; text-transform:uppercase; letter-spacing:.04em }
-  .valor { font-size:28px; font-weight:800; margin-top:6px; font-variant-numeric:tabular-nums }
-  .verde { color:var(--verde) } .vermelho { color:var(--vermelho) } .amarelo { color:var(--amarelo) }
-  .destaque { border-width:2px }
-  .destaque.verde { border-color:var(--verde) } .destaque.vermelho { border-color:var(--vermelho) }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px }
+  .label { color:var(--muted); font-size:13px; text-transform:uppercase; letter-spacing:.04em }
+  .value { font-size:28px; font-weight:800; margin-top:6px; font-variant-numeric:tabular-nums }
+  .green { color:var(--green) } .red { color:var(--red) } .yellow { color:var(--yellow) }
+  .highlight { border-width:2px }
+  .highlight.green { border-color:var(--green) } .highlight.red { border-color:var(--red) }
   h2 { font-size:17px; margin:26px 0 10px }
   table { width:100%; border-collapse:collapse; font-size:14px; font-variant-numeric:tabular-nums }
-  th, td { padding:9px 8px; border-bottom:1px solid var(--borda); text-align:right }
+  th, td { padding:9px 8px; border-bottom:1px solid var(--border); text-align:right }
   th:first-child, td:first-child { text-align:left }
-  th { color:var(--fraco); font-weight:600 }
-  .barra { height:8px; border-radius:4px; display:inline-block; vertical-align:middle }
+  th { color:var(--muted); font-weight:600 }
+  .bar { height:8px; border-radius:4px; display:inline-block; vertical-align:middle }
   .tag { font-size:11px; padding:2px 6px; border-radius:6px; background:#2a3550; color:#9fc1ff; margin-left:6px }
   a { color:#8ab4ff }
-  #disjuntor { display:none }
-  .evento { padding:10px 12px; border-radius:10px; background:var(--card); border:1px solid var(--borda); margin-bottom:8px; font-size:14px }
-  .nota { color:var(--fraco); font-size:12px; margin-top:24px }
-  .tabela { overflow-x:auto }
-  .grafico { background:var(--card); border:1px solid var(--borda); border-radius:14px; padding:12px }
-  .grafico svg { width:100%; height:auto; display:block }
-  .legenda { color:var(--fraco); font-size:12px; margin-top:6px }
-  .lista { list-style:none; padding:0; margin:8px 0 0 }
-  .lista li { display:flex; justify-content:space-between; gap:8px; padding:6px 0; border-bottom:1px solid var(--borda); font-size:14px }
-  .lista li:last-child { border-bottom:0 }
-  .tag.dono { background:#3a2a00; color:#ffd166 }
-  .fraco { color:var(--fraco) }
-  .aviso-demo { display:none; background:#3a2a00; border:2px solid var(--amarelo); color:#ffd166; border-radius:12px; padding:12px 14px; margin:10px 0 4px; font-size:14px }
-  .botao-sec { background:#2a2f3a; font-size:14px; padding:10px 14px }
-  .v2 { background:var(--card); border:1px dashed var(--borda); border-radius:12px; padding:12px 14px; margin-top:26px; font-size:13px; color:var(--fraco) }
+  #breaker { display:none }
+  .event { padding:10px 12px; border-radius:10px; background:var(--card); border:1px solid var(--border); border-left:4px solid var(--border); margin-bottom:8px; font-size:14px }
+  .event.ev-red { border-left-color:var(--red); background:linear-gradient(90deg,rgba(255,90,90,.08),var(--card) 40%) }
+  .event.ev-yellow { border-left-color:var(--yellow); background:linear-gradient(90deg,rgba(244,180,0,.08),var(--card) 40%) }
+  .event.ev-green { border-left-color:var(--green) }
+  .hero { font-size:19px; font-weight:700; line-height:1.35; margin:6px 0 10px; max-width:720px }
+  .hero em { font-style:normal; color:var(--green) } .hero strong { color:var(--red) }
+  .badges { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 14px }
+  .badge { font-size:12.5px; font-weight:600; padding:5px 10px; border-radius:999px; border:1px solid var(--border); background:var(--card) }
+  .badge::before { content:'●'; margin-right:6px }
+  .badge.b1::before { color:#8ab4ff } .badge.b2::before { color:var(--yellow) } .badge.b3::before { color:var(--green) }
+  .note { color:var(--muted); font-size:12px; margin-top:24px }
+  .table-wrap { overflow-x:auto }
+  .chart { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:12px }
+  .chart svg { width:100%; height:auto; display:block }
+  .legend { color:var(--muted); font-size:12px; margin-top:6px }
+  .list { list-style:none; padding:0; margin:8px 0 0 }
+  .list li { display:flex; justify-content:space-between; gap:8px; padding:6px 0; border-bottom:1px solid var(--border); font-size:14px }
+  .list li:last-child { border-bottom:0 }
+  .tag.owner { background:#3a2a00; color:#ffd166 }
+  .muted { color:var(--muted) }
+  .demo-notice { display:none; background:#3a2a00; border:2px solid var(--yellow); color:#ffd166; border-radius:12px; padding:12px 14px; margin:10px 0 4px; font-size:14px }
+  .btn-secondary { background:#2a2f3a; font-size:14px; padding:10px 14px }
+  .next { background:var(--card); border:1px dashed var(--border); border-radius:12px; padding:12px 14px; margin-top:26px; font-size:13px; color:var(--muted) }
 </style>
 </head>
 <body>
 <main>
   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-    <h1>DRE do agente</h1>
-    <button class="botao-sec" id="idioma" type="button" aria-label="Language / Idioma">PT</button>
+    <h1>DRE do Agente</h1>
+    <button class="btn-secondary" id="lang" type="button" aria-label="Language">PT</button>
   </div>
+  <p class="hero" data-i18n="hero"></p>
+  <div class="badges"><span class="badge b1" data-i18n="badge1"></span><span class="badge b2" data-i18n="badge2"></span><span class="badge b3" data-i18n="badge3"></span></div>
   <p class="sub" data-i18n="sub"></p>
 
   <form id="form">
-    <input id="endereco" data-i18n-ph="placeholder" autocomplete="off" spellcheck="false">
-    <button data-i18n="ver"></button>
+    <input id="address" data-i18n-ph="placeholder" autocomplete="off" spellcheck="false">
+    <button data-i18n="view"></button>
   </form>
-  <div class="erro" id="erro"></div>
-  <div class="aviso-demo" id="aviso-demo"></div>
-  <p style="margin:6px 0 0"><button class="botao-sec" id="ver-demo" type="button" data-i18n="verDemo"></button></p>
+  <div class="error" id="error"></div>
+  <div class="demo-notice" id="demo-notice"></div>
+  <p style="margin:6px 0 0"><button class="btn-secondary" id="view-demo" type="button" data-i18n="viewDemo"></button></p>
 
-  <section id="disjuntor">
-    <h2 id="dj-titulo" data-i18n="djTitulo"></h2>
-    <div class="cards" id="dj-cards">
-      <div class="card"><div class="rotulo" data-i18n="status"></div><div class="valor" id="dj-status">—</div></div>
-      <div class="card"><div class="rotulo" data-i18n="limPag"></div><div class="valor" id="dj-lp">—</div></div>
-      <div class="card"><div class="rotulo" data-i18n="limDia"></div><div class="valor" id="dj-ld">—</div></div>
+  <section id="breaker">
+    <h2 id="br-title" data-i18n="brTitle"></h2>
+    <div class="cards" id="br-cards">
+      <div class="card"><div class="label" data-i18n="status"></div><div class="value" id="br-status">—</div></div>
+      <div class="card"><div class="label" data-i18n="limPayment"></div><div class="value" id="br-lp">—</div></div>
+      <div class="card"><div class="label" data-i18n="limDay"></div><div class="value" id="br-ld">—</div></div>
     </div>
-    <div id="dj-eventos"></div>
+    <div id="br-events"></div>
   </section>
 
-  <section id="resultado" hidden>
+  <section id="result" hidden>
     <h2 data-i18n="total"></h2>
     <div class="cards">
-      <div class="card"><div class="rotulo" data-i18n="receita"></div><div class="valor verde" id="receita">—</div></div>
-      <div class="card"><div class="rotulo" data-i18n="despesa"></div><div class="valor vermelho" id="despesa">—</div></div>
-      <div class="card destaque" id="card-lucro"><div class="rotulo" data-i18n="lucro"></div><div class="valor" id="lucro">—</div></div>
-      <div class="card"><div class="rotulo" data-i18n="margem"></div><div class="valor" id="margem">—</div></div>
+      <div class="card"><div class="label" data-i18n="revenue"></div><div class="value green" id="revenue">—</div></div>
+      <div class="card"><div class="label" data-i18n="expenses"></div><div class="value red" id="expenses">—</div></div>
+      <div class="card highlight" id="profit-card"><div class="label" data-i18n="profit"></div><div class="value" id="profit">—</div></div>
+      <div class="card"><div class="label" data-i18n="margin"></div><div class="value" id="margin">—</div></div>
     </div>
 
-    <h2 data-i18n="acumulado"></h2>
-    <div class="grafico"><div id="grafico"></div>
-      <div class="legenda" id="legenda-grafico"></div></div>
+    <h2 data-i18n="cumulative"></h2>
+    <div class="chart"><div id="chart"></div>
+      <div class="legend" id="chart-legend"></div></div>
 
     <div class="cards" style="margin-top:20px">
-      <div class="card"><div class="rotulo" data-i18n="destinos"></div><ul class="lista" id="destinos"></ul></div>
-      <div class="card"><div class="rotulo" data-i18n="origens"></div><ul class="lista" id="origens"></ul></div>
+      <div class="card"><div class="label" data-i18n="whereTo"></div><ul class="list" id="where-to"></ul></div>
+      <div class="card"><div class="label" data-i18n="whereFrom"></div><ul class="list" id="where-from"></ul></div>
     </div>
 
-    <h2 data-i18n="porDia"></h2>
-    <div class="tabela"><table>
-      <thead><tr><th data-i18n="dia"></th><th data-i18n="receita"></th><th data-i18n="despesa"></th><th data-i18n="lucro"></th><th data-i18n="margem"></th><th></th></tr></thead>
-      <tbody id="dias"></tbody>
+    <h2 data-i18n="perDay"></h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th data-i18n="day"></th><th data-i18n="revenue"></th><th data-i18n="expenses"></th><th data-i18n="profit"></th><th data-i18n="margin"></th><th></th></tr></thead>
+      <tbody id="days"></tbody>
     </table></div>
 
-    <h2 data-i18n="extrato"></h2>
-    <div class="tabela"><table>
-      <thead><tr><th data-i18n="quando"></th><th data-i18n="tipo"></th><th data-i18n="valor"></th><th data-i18n="comQuem"></th><th data-i18n="tx"></th></tr></thead>
-      <tbody id="extrato"></tbody>
+    <h2 data-i18n="statement"></h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th data-i18n="when"></th><th data-i18n="type"></th><th data-i18n="amount"></th><th data-i18n="counterparty"></th><th data-i18n="tx"></th></tr></thead>
+      <tbody id="statement"></tbody>
     </table></div>
   </section>
 
-  <div class="v2" data-i18n="v2"></div>
+  <div class="next" data-i18n="next"></div>
 
-  <p class="nota" data-i18n="nota"></p>
+  <p class="note" data-i18n="note"></p>
 </main>
 
 <script>
 const HORIZON = "https://horizon-testnet.stellar.org";
 const USDC = { code: "USDC", issuer: "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5" };
 const $ = (id) => document.getElementById(id);
-const curto = (g) => g.slice(0, 6) + "..." + g.slice(-4);
-const ehUSDC = (x) => x.asset_code === USDC.code && x.asset_issuer === USDC.issuer;
+const short = (g) => g.slice(0, 6) + "..." + g.slice(-4);
+const isUsdc = (x) => x.asset_code === USDC.code && x.asset_issuer === USDC.issuer;
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
-let eventosDJ = [];      // decisoes do disjuntor (so no modo local)
-let ultimo = null;       // ultimo endereco/movimentos carregados
-let demoSalvoEm = null;  // data da copia salva, quando o modo demo esta aberto
-let modoLocal = false;   // true quando roda junto com "node servidores.js"
+let breakerEvents = [];  // circuit breaker decisions (local mode or saved copy)
+let last = null;         // last address/movements loaded
+let demoSavedAt = null;  // date of the saved copy, when demo mode is open
+let localMode = false;   // true when running next to "node servers.js"
 
-// ---------- Idioma (EN padrao, PT opcional) ----------
-const TXT = {
+// ---------- Language (EN by default, PT optional) ----------
+const TEXT = {
   en: {
-    titulo: "DRE do agente — P&L for AI agents", outro: "PT",
+    title: "DRE do Agente — P&L for AI agents", other: "PT",
+    hero: "Your AI agent spends money. This shows if it is <em>making a profit</em> — and <strong>stops it</strong> before it loses.",
+    badge1: "x402 payments on Stellar", badge2: "Approve or deny on your phone", badge3: "Fails closed: no answer = blocked",
     sub: "Revenue, expenses and profit of an AI agent that earns and pays USDC on Stellar (testnet). Read straight from the network, including x402 payments.",
-    placeholder: "Paste a Stellar address (starts with G...)", ver: "View P&L", verDemo: "View saved example (real test copy)",
-    djTitulo: "Circuit breaker (live)", djSalvo: "Circuit breaker decisions (saved copy)", status: "Status", limPag: "Limit per payment", limDia: "Daily limit",
-    total: "Total result", receita: "Revenue", despesa: "Expenses", lucro: "Net profit", margem: "Margin",
-    acumulado: "Cumulative profit", destinos: "Where the money went", origens: "Where revenue came from",
-    porDia: "P&L per day", dia: "Day", extrato: "Statement (USDC)", quando: "When", tipo: "Type", valor: "Amount", comQuem: "Counterparty", tx: "Transaction",
-    v2: "<b>Not included yet (next version):</b> spending limit enforced by the wallet itself (smart account with passkey), margin per sale and per endpoint, burn rate and loop detection, approval outside the same Wi-Fi, mainnet.",
-    nota: "Only official Circle USDC (issuer GBBD47...LFLA5) counts. Other tokens and XLM are left out; network fees are fractions of a cent. Times in UTC. Open source (AGPL-3.0): github.com/xlivemore/dre-do-agente",
-    ganho: "PROFIT +", perda: "LOSS -", nada: "Nothing yet.", semMov: "No movements.", nenhumUSDC: "No USDC movements.",
-    autorizado: "approved by the owner", bloqueadoTitle: "Blocked by the breaker: ",
-    legenda: "Each dot is a payment. Green = above zero, red = below.",
-    legendaDJ: ' <span class="amarelo">● yellow = purchase approved by the owner</span> · <span class="vermelho">✕ = blocked by the breaker</span>',
-    RECEITA: "REVENUE", DESPESA: "EXPENSE", de: "from ", para: "to ", verTx: "view",
-    contaNao: 'This account does not exist on testnet (the testnet is reset from time to time). Use the "View saved example" button.',
-    redeErro: (s) => "The network answered " + s + ". Try again.",
-    abrindoCopia: "Opening the saved copy...", copiaNao: "Example copy not published yet.",
-    avisoDemo: (q) => "<b>DEMO:</b> saved copy of this agent's real testnet payments, taken " + q + " UTC. Not the live network. To see it live, click View P&L.",
-    enderecoInvalido: "Invalid address. It starts with G and has 56 letters/numbers.", lendo: "Reading the network...",
-    esperando: "WAITING FOR OWNER", ligado: "ON", pagamentoDe: (v) => "payment of " + v + " USDC", nenhumPag: "No agent payments yet.",
-    res: { "PAGOU": "PAID", "BLOQUEADO": "BLOCKED", "APROVADO PELO DONO": "APPROVED BY OWNER" },
+    placeholder: "Paste a Stellar address (starts with G...)", view: "View P&L", viewDemo: "View saved example (real test copy)",
+    brTitle: "Circuit breaker (live)", brSaved: "Circuit breaker decisions (saved copy)", status: "Status", limPayment: "Limit per payment", limDay: "Daily limit",
+    total: "Total result", revenue: "Revenue", expenses: "Expenses", profit: "Net profit", margin: "Margin",
+    cumulative: "Cumulative profit", whereTo: "Where the money went", whereFrom: "Where revenue came from",
+    perDay: "P&L per day", day: "Day", statement: "Statement (USDC)", when: "When", type: "Type", amount: "Amount", counterparty: "Counterparty", tx: "Transaction",
+    showAll: (n) => `Show all ${n} decisions`,
+    next: "<b>Not included yet (next version):</b> spending limit enforced by the wallet itself (smart account with passkey), income statement per sale and per endpoint, burn rate and loop detection, approval outside the same Wi-Fi, mainnet.",
+    note: "Only official Circle USDC (issuer GBBD47...LFLA5) counts. Other tokens and XLM are left out; network fees are fractions of a cent. Times in UTC. Open source (AGPL-3.0): github.com/xlivemore/dre-do-agente",
+    plus: "PROFIT +", minus: "LOSS -", nothing: "Nothing yet.", noMov: "No movements.", noUsdc: "No USDC movements.",
+    approved: "approved by the owner", blockedTitle: "Blocked by the breaker: ",
+    legend: "Each dot is a payment. Green = above zero, red = below.",
+    legendBr: ' <span class="yellow">● yellow = purchase approved by the owner</span> · <span class="red">✕ = blocked by the breaker</span>',
+    REVENUE: "REVENUE", EXPENSE: "EXPENSE", from: "from ", to: "to ", viewTx: "view",
+    noAccount: 'This account does not exist on testnet (the testnet is reset from time to time). Use the "View saved example" button.',
+    netError: (s) => "The network answered " + s + ". Try again.",
+    openingCopy: "Opening the saved copy...", noCopy: "Example copy not published yet.",
+    demoNotice: (q) => "<b>DEMO:</b> saved copy of this agent's real testnet payments, taken " + q + " UTC. Not the live network. To see it live, click View P&L.",
+    badAddress: "Invalid address. It starts with G and has 56 letters/numbers.", reading: "Reading the network...",
+    waiting: "WAITING FOR OWNER", on: "ON", paymentOf: (v) => "payment of " + v + " USDC", noPayments: "No agent payments yet.",
+    res: { PAID: "PAID", BLOCKED: "BLOCKED", APPROVED_BY_OWNER: "APPROVED BY OWNER" },
   },
   pt: {
-    titulo: "DRE do agente", outro: "EN",
+    title: "DRE do Agente", other: "EN",
+    hero: "Seu agente de IA gasta dinheiro. Aqui você vê se ele está <em>dando lucro</em> — e ele é <strong>parado</strong> antes de ter prejuízo.",
+    badge1: "Pagamentos x402 na Stellar", badge2: "Aprove ou negue no celular", badge3: "Falha fechado: sem resposta = bloqueado",
     sub: "Receita, despesa e lucro de um agente de IA que recebe e paga em USDC na Stellar (testnet). Lido direto da rede, inclusive pagamentos x402.",
-    placeholder: "Cole um endereço Stellar (começa com G...)", ver: "Ver DRE", verDemo: "Ver exemplo salvo (cópia real de testes)",
-    djTitulo: "Disjuntor (ao vivo)", djSalvo: "Decisões do disjuntor (cópia salva)", status: "Status", limPag: "Limite por pagamento", limDia: "Limite por dia",
-    total: "Resultado total", receita: "Receita", despesa: "Despesa", lucro: "Lucro líquido", margem: "Margem",
-    acumulado: "Lucro acumulado", destinos: "Para onde foi o dinheiro", origens: "De onde veio a receita",
-    porDia: "DRE por dia", dia: "Dia", extrato: "Extrato (USDC)", quando: "Quando", tipo: "Tipo", valor: "Valor", comQuem: "Com quem", tx: "Transação",
-    v2: "<b>Ainda não incluído (próxima versão):</b> limite de gasto aplicado pela própria carteira (smart account com passkey), margem por venda e por endpoint, velocidade de queima e detecção de loop, aprovação fora do mesmo Wi-Fi, mainnet.",
-    nota: "Só USDC oficial da Circle (emissor GBBD47...LFLA5) entra no DRE. Outros tokens e XLM ficam fora; taxas de rede são frações de centavo. Datas em UTC. Código aberto (AGPL-3.0): github.com/xlivemore/dre-do-agente",
-    ganho: "GANHO +", perda: "PERDA -", nada: "Nada ainda.", semMov: "Sem movimentos.", nenhumUSDC: "Nenhum movimento em USDC.",
-    autorizado: "autorizado pelo dono", bloqueadoTitle: "Bloqueado pelo disjuntor: ",
-    legenda: "Cada ponto é um pagamento. Verde = acima de zero, vermelho = abaixo.",
-    legendaDJ: ' <span class="amarelo">● amarelo = compra autorizada pelo dono</span> · <span class="vermelho">✕ = bloqueado pelo disjuntor</span>',
-    RECEITA: "RECEITA", DESPESA: "DESPESA", de: "de ", para: "para ", verTx: "ver",
-    contaNao: 'Essa conta não existe na testnet (a testnet é apagada de tempos em tempos). Use o botão "Ver exemplo salvo".',
-    redeErro: (s) => "A rede respondeu " + s + ". Tente de novo.",
-    abrindoCopia: "Abrindo a cópia salva...", copiaNao: "Cópia de exemplo ainda não publicada.",
-    avisoDemo: (q) => "<b>DEMONSTRAÇÃO:</b> cópia salva dos pagamentos reais deste agente na testnet em " + q + " UTC. Não é a rede ao vivo. Para ver ao vivo, clique em Ver DRE.",
-    enderecoInvalido: "Endereço inválido. Ele começa com G e tem 56 letras/números.", lendo: "Lendo a rede...",
-    esperando: "ESPERANDO O DONO", ligado: "LIGADO", pagamentoDe: (v) => "pagamento de " + v + " USDC", nenhumPag: "Nenhum pagamento do agente ainda.",
-    res: { "PAGOU": "PAGOU", "BLOQUEADO": "BLOQUEADO", "APROVADO PELO DONO": "APROVADO PELO DONO" },
+    placeholder: "Cole um endereço Stellar (começa com G...)", view: "Ver DRE", viewDemo: "Ver exemplo salvo (cópia real de testes)",
+    brTitle: "Disjuntor (ao vivo)", brSaved: "Decisões do disjuntor (cópia salva)", status: "Status", limPayment: "Limite por pagamento", limDay: "Limite por dia",
+    total: "Resultado total", revenue: "Receita", expenses: "Despesa", profit: "Lucro líquido", margin: "Margem",
+    cumulative: "Lucro acumulado", whereTo: "Para onde foi o dinheiro", whereFrom: "De onde veio a receita",
+    perDay: "DRE por dia", day: "Dia", statement: "Extrato (USDC)", when: "Quando", type: "Tipo", amount: "Valor", counterparty: "Com quem", tx: "Transação",
+    showAll: (n) => `Ver todas as ${n} decisões`,
+    next: "<b>Ainda não incluído (próxima versão):</b> limite de gasto aplicado pela própria carteira (smart account com passkey), DRE por venda e por endpoint, velocidade de queima e detecção de loop, aprovação fora do mesmo Wi-Fi, mainnet.",
+    note: "Só USDC oficial da Circle (emissor GBBD47...LFLA5) entra no DRE. Outros tokens e XLM ficam fora; taxas de rede são frações de centavo. Datas em UTC. Código aberto (AGPL-3.0): github.com/xlivemore/dre-do-agente",
+    plus: "LUCRO +", minus: "PERDA -", nothing: "Nada ainda.", noMov: "Sem movimentos.", noUsdc: "Nenhum movimento em USDC.",
+    approved: "autorizado pelo dono", blockedTitle: "Bloqueado pelo disjuntor: ",
+    legend: "Cada ponto é um pagamento. Verde = acima de zero, vermelho = abaixo.",
+    legendBr: ' <span class="yellow">● amarelo = compra autorizada pelo dono</span> · <span class="red">✕ = bloqueado pelo disjuntor</span>',
+    REVENUE: "RECEITA", EXPENSE: "DESPESA", from: "de ", to: "para ", viewTx: "ver",
+    noAccount: 'Essa conta não existe na testnet (a testnet é apagada de tempos em tempos). Use o botão "Ver exemplo salvo".',
+    netError: (s) => "A rede respondeu " + s + ". Tente de novo.",
+    openingCopy: "Abrindo a cópia salva...", noCopy: "Cópia de exemplo ainda não publicada.",
+    demoNotice: (q) => "<b>DEMONSTRAÇÃO:</b> cópia salva dos pagamentos reais deste agente na testnet em " + q + " UTC. Não é a rede ao vivo. Para ver ao vivo, clique em Ver DRE.",
+    badAddress: "Endereço inválido. Ele começa com G e tem 56 letras/números.", reading: "Lendo a rede...",
+    waiting: "ESPERANDO O DONO", on: "LIGADO", paymentOf: (v) => "pagamento de " + v + " USDC", noPayments: "Nenhum pagamento do agente ainda.",
+    res: { PAID: "PAGOU", BLOCKED: "BLOQUEADO", APPROVED_BY_OWNER: "APROVADO PELO DONO" },
   },
 };
-function idiomaInicial() {
+function initialLang() {
   const q = new URLSearchParams(location.search).get("lang");
   if (q === "pt" || q === "en") return q;
-  try { const s = localStorage.getItem("dre-idioma"); if (s === "pt" || s === "en") return s; } catch {}
+  try { const s = localStorage.getItem("dre-lang"); if (s === "pt" || s === "en") return s; } catch {}
   return "en";
 }
-let idioma = idiomaInicial();
-const t = (k) => TXT[idioma][k];
-// Os motivos do disjuntor sao gravados em portugues; aqui viram ingles para exibir.
-function trMotivo(s) {
-  if (idioma === "pt") return s;
+let lang = initialLang();
+const t = (k) => TEXT[lang][k];
+// The breaker writes its reasons in English; for the Portuguese view they are translated here.
+function trReason(s) {
+  if (lang !== "pt") return String(s);
   return String(s)
-    .replace(/pagamento de ([\d.]+) passa do limite de ([\d.]+) por pagamento/, "payment of $1 is above the per-payment limit of $2")
-    .replace(/gasto de hoje iria para ([\d.]+), limite do dia e ([\d.]+)/, "today's spending would reach $1; daily limit is $2")
-    .replace(/o lucro ficaria negativo: PERDA -([\d.]+)/, "profit would turn negative: LOSS -$1")
-    .replace(/a venda de ([\d.]+) ficaria no prejuizo: custos de ([\d.]+), PERDA -([\d.]+)/, "the sale of $1 would lose money: costs $2, LOSS -$3")
-    .replace(/Se aprovar, o lucro de hoje vai de (.+) para (.+) USDC/, "If approved, today's profit goes from $1 to $2 USDC")
-    .replace(/GANHO \+/g, "PROFIT +").replace(/PERDA -/g, "LOSS -");
+    .replace(/payment of ([\d.]+) is above the per-payment limit of ([\d.]+)/, "pagamento de $1 passa do limite de $2 por pagamento")
+    .replace(/today's spending would reach ([\d.]+); daily limit is ([\d.]+)/, "gasto de hoje iria para $1; limite do dia é $2")
+    .replace(/profit would turn negative: LOSS -([\d.]+)/, "o lucro ficaria negativo: PERDA -$1")
+    .replace(/the sale of ([\d.]+) would lose money: costs ([\d.]+), LOSS -([\d.]+)/, "a venda de $1 daria prejuízo: custos de $2, PERDA -$3")
+    .replace(/If approved, today's profit goes from (.+) to (.+) USDC/, "Se aprovar, o lucro de hoje vai de $1 para $2 USDC")
+    .replace(/PROFIT \+/g, "LUCRO +").replace(/LOSS -/g, "PERDA -");
 }
-function aplicarIdioma() {
-  document.documentElement.lang = idioma === "pt" ? "pt-BR" : "en";
-  document.title = t("titulo");
+function applyLang() {
+  document.documentElement.lang = lang === "pt" ? "pt-BR" : "en";
+  document.title = t("title");
   document.querySelectorAll("[data-i18n]").forEach((el) => { el.innerHTML = t(el.dataset.i18n); });
   document.querySelectorAll("[data-i18n-ph]").forEach((el) => { el.placeholder = t(el.dataset.i18nPh); });
-  $("idioma").textContent = t("outro");
-  $("legenda-grafico").innerHTML = t("legenda");
+  $("lang").textContent = t("other");
+  $("chart-legend").innerHTML = t("legend");
 }
 
-// GANHO +x / PERDA -x, sem depender do sinal de menos
-const dinheiro = (v) => (v >= 0 ? t("ganho") : t("perda")) + Math.abs(v).toFixed(2);
-// Margem = lucro / receita. Sem receita nao ha margem (nao divide por zero).
-const margem = (lucro, receita) => (receita > 0 ? ((lucro / receita) * 100).toFixed(1) + "%" : "—");
+// PROFIT +x / LOSS -x, without relying on the minus sign alone
+const money = (v) => (v >= 0 ? t("plus") : t("minus")) + Math.abs(v).toFixed(2);
+// Margin = profit / revenue. No revenue, no margin (no division by zero).
+const marginOf = (profit, revenue) => (revenue > 0 ? ((profit / revenue) * 100).toFixed(1) + "%" : "—");
 
-// Mesma regra do dre.js: pagamento comum + transferencia de token (x402).
-async function lerMovimentos(endereco) {
-  const lista = [];
-  let url = HORIZON + "/accounts/" + endereco + "/payments?order=asc&limit=200";
-  for (let paginas = 0; paginas < 25; paginas++) {
+// Same rule as dre.js: classic payment + token transfer (x402).
+async function readMovements(address) {
+  const list = [];
+  let url = HORIZON + "/accounts/" + address + "/payments?order=asc&limit=200";
+  for (let pages = 0; pages < 25; pages++) {
     const r = await fetch(url);
-    if (r.status === 404) throw new Error(t("contaNao"));
-    if (!r.ok) throw new Error(t("redeErro")(r.status));
+    if (r.status === 404) throw new Error(t("noAccount"));
+    if (!r.ok) throw new Error(t("netError")(r.status));
     const j = await r.json();
     const recs = j._embedded.records;
     for (const p of recs) {
-      if (p.type === "payment" && ehUSDC(p)) {
-        lista.push({ de: p.from, para: p.to, valor: +p.amount, via: "pagamento", hash: p.transaction_hash, quando: p.created_at });
+      if (p.type === "payment" && isUsdc(p)) {
+        list.push({ from: p.from, to: p.to, amount: +p.amount, via: "payment", hash: p.transaction_hash, at: p.created_at });
       } else if (p.type === "invoke_host_function" && Array.isArray(p.asset_balance_changes)) {
         for (const m of p.asset_balance_changes)
-          if (m.type === "transfer" && ehUSDC(m) && (m.to === endereco || m.from === endereco))
-            lista.push({ de: m.from, para: m.to, valor: +m.amount, via: "x402", hash: p.transaction_hash, quando: p.created_at });
+          if (m.type === "transfer" && isUsdc(m) && (m.to === address || m.from === address))
+            list.push({ from: m.from, to: m.to, amount: +m.amount, via: "x402", hash: p.transaction_hash, at: p.created_at });
       }
     }
     if (recs.length < 200) break;
     url = j._links.next.href;
   }
-  return lista;
+  return list;
 }
 
-// Ranking de quem recebeu (ou pagou) mais USDC, com a % de cada um.
-function ranking(movs, campo, total) {
-  const soma = {};
-  for (const m of movs) soma[m[campo]] = (soma[m[campo]] || 0) + m.valor;
-  const linhas = Object.entries(soma).sort((a, b) => b[1] - a[1]).slice(0, 3);
-  if (!linhas.length) return "<li>" + t("nada") + "</li>";
-  return linhas.map(([end, v]) => `<li><span>${esc(curto(end))}</span><span>${v.toFixed(2)} USDC · ${total > 0 ? Math.round((v / total) * 100) : 0}%</span></li>`).join("");
+// Ranking of who received (or paid) the most USDC, with each one's share.
+function ranking(movs, field, total) {
+  const sum = {};
+  for (const m of movs) sum[m[field]] = (sum[m[field]] || 0) + m.amount;
+  const rows = Object.entries(sum).sort((a, b) => b[1] - a[1]).slice(0, 3);
+  if (!rows.length) return "<li>" + t("nothing") + "</li>";
+  return rows.map(([addr, v]) => `<li><span>${esc(short(addr))}</span><span>${v.toFixed(2)} USDC · ${total > 0 ? Math.round((v / total) * 100) : 0}%</span></li>`).join("");
 }
 
-// Compra que o dono aprovou no celular: mesmo valor e destino, ate 3 min depois da aprovacao.
-function autorizadaPeloDono(m) {
-  return eventosDJ.some((ev) => ev.resultado === "APROVADO PELO DONO" && ev.para === m.para &&
-    Math.abs(ev.valor - m.valor) < 1e-6 && Math.abs(new Date(m.quando) - new Date(ev.quando)) < 180000);
+// Purchase the owner approved on the phone: same amount and recipient, within 3 min of the approval.
+function approvedByOwner(m) {
+  return breakerEvents.some((ev) => ev.result === "APPROVED_BY_OWNER" && ev.to === m.to &&
+    Math.abs(ev.amount - m.amount) < 1e-6 && Math.abs(new Date(m.at) - new Date(ev.at)) < 180000);
 }
 
-// Grafico SVG do lucro acumulado (sem biblioteca externa).
-function grafico(endereco, movs) {
-  if (!movs.length) { $("grafico").innerHTML = '<p class="legenda">' + t("semMov") + '</p>'; return; }
-  const W = 640, H = 220, M = { e: 46, d: 12, c: 14, b: 26 };
+// SVG chart of cumulative profit (no external library).
+function chart(address, movs) {
+  if (!movs.length) { $("chart").innerHTML = '<p class="legend">' + t("noMov") + '</p>'; return; }
+  const W = 640, H = 220, M = { l: 46, r: 12, t: 14, b: 26 };
   let acc = 0;
-  const pts = [{ y: 0, m: null }].concat(movs.map((m) => { acc += m.para === endereco ? m.valor : -m.valor; return { y: acc, m }; }));
-  const ys = pts.map((p) => p.y), min = Math.min(0, ...ys), max = Math.max(0, ...ys), faixa = (max - min) || 1;
-  const X = (i) => M.e + (i / (pts.length - 1)) * (W - M.e - M.d);
-  const Y = (v) => M.c + (1 - (v - min) / faixa) * (H - M.c - M.b);
-  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${t("acumulado")}">`;
-  s += `<line x1="${M.e}" x2="${W - M.d}" y1="${Y(0)}" y2="${Y(0)}" stroke="#555" stroke-dasharray="4 4"/>`;
-  s += `<text x="${M.e - 6}" y="${Y(0) + 4}" fill="#9aa0a6" font-size="11" text-anchor="end">0</text>`;
-  s += `<text x="${M.e - 6}" y="${Y(max) + 4}" fill="#9aa0a6" font-size="11" text-anchor="end">${max.toFixed(2)}</text>`;
-  if (min < 0) s += `<text x="${M.e - 6}" y="${Y(min) + 4}" fill="#9aa0a6" font-size="11" text-anchor="end">${min.toFixed(2)}</text>`;
-  let diaAnterior = "";
+  const pts = [{ y: 0, m: null }].concat(movs.map((m) => { acc += m.to === address ? m.amount : -m.amount; return { y: acc, m }; }));
+  const ys = pts.map((p) => p.y), min = Math.min(0, ...ys), max = Math.max(0, ...ys), range = (max - min) || 1;
+  const X = (i) => M.l + (i / (pts.length - 1)) * (W - M.l - M.r);
+  const Y = (v) => M.t + (1 - (v - min) / range) * (H - M.t - M.b);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${t("cumulative")}">`;
+  s += `<line x1="${M.l}" x2="${W - M.r}" y1="${Y(0)}" y2="${Y(0)}" stroke="#555" stroke-dasharray="4 4"/>`;
+  s += `<text x="${M.l - 6}" y="${Y(0) + 4}" fill="#9aa0a6" font-size="11" text-anchor="end">0</text>`;
+  s += `<text x="${M.l - 6}" y="${Y(max) + 4}" fill="#9aa0a6" font-size="11" text-anchor="end">${max.toFixed(2)}</text>`;
+  if (min < 0) s += `<text x="${M.l - 6}" y="${Y(min) + 4}" fill="#9aa0a6" font-size="11" text-anchor="end">${min.toFixed(2)}</text>`;
+  let prevDay = "";
   pts.forEach((p, i) => {
     if (i > 0) {
-      const cor = p.y >= 0 ? "#2ecc71" : "#ff5a5a";
-      s += `<line x1="${X(i - 1)}" y1="${Y(pts[i - 1].y)}" x2="${X(i)}" y2="${Y(p.y)}" stroke="${cor}" stroke-width="2.5"/>`;
-      const dono = p.m && p.m.para !== endereco && autorizadaPeloDono(p.m);
-      s += `<circle cx="${X(i)}" cy="${Y(p.y)}" r="${dono ? 6 : 3}" fill="${dono ? "#f4b400" : cor}"><title>${p.m.para === endereco ? "+" : "-"}${p.m.valor.toFixed(2)} · ${esc(p.m.quando.slice(0, 16).replace("T", " "))}${dono ? " · " + t("autorizado") : ""}</title></circle>`;
-      const dia = p.m.quando.slice(5, 10);
-      if (dia !== diaAnterior) { if (diaAnterior) s += `<line x1="${X(i) - 0.5 * (X(1) - X(0))}" x2="${X(i) - 0.5 * (X(1) - X(0))}" y1="${M.c}" y2="${H - M.b}" stroke="#3a3f4a" stroke-dasharray="2 4"/>`; s += `<text x="${X(i)}" y="${H - 8}" fill="#9aa0a6" font-size="11" text-anchor="middle">${dia.split("-").reverse().join("/")}</text>`; diaAnterior = dia; }
+      const color = p.y >= 0 ? "#2ecc71" : "#ff5a5a";
+      s += `<line x1="${X(i - 1)}" y1="${Y(pts[i - 1].y)}" x2="${X(i)}" y2="${Y(p.y)}" stroke="${color}" stroke-width="2.5"/>`;
+      const owner = p.m && p.m.to !== address && approvedByOwner(p.m);
+      s += `<circle cx="${X(i)}" cy="${Y(p.y)}" r="${owner ? 6 : 3}" fill="${owner ? "#f4b400" : color}"><title>${p.m.to === address ? "+" : "-"}${p.m.amount.toFixed(2)} · ${esc(p.m.at.slice(0, 16).replace("T", " "))}${owner ? " · " + t("approved") : ""}</title></circle>`;
+      const day = p.m.at.slice(5, 10);
+      if (day !== prevDay) { if (prevDay) s += `<line x1="${X(i) - 0.5 * (X(1) - X(0))}" x2="${X(i) - 0.5 * (X(1) - X(0))}" y1="${M.t}" y2="${H - M.b}" stroke="#3a3f4a" stroke-dasharray="2 4"/>`; s += `<text x="${X(i)}" y="${H - 8}" fill="#9aa0a6" font-size="11" text-anchor="middle">${day.split("-").reverse().join("/")}</text>`; prevDay = day; }
     }
   });
-  // Bloqueios do disjuntor: nao geram transacao, entao marcamos um X no momento em que aconteceram.
-  for (const ev of eventosDJ.filter((e) => e.resultado === "BLOQUEADO")) {
-    let i = 0; while (i + 1 < pts.length && pts[i + 1].m.quando <= ev.quando) i++;
+  // Breaker blocks create no transaction, so an X marks the moment they happened.
+  // Several blocks at the same point become one X with the count next to it.
+  const byPoint = new Map();
+  for (const ev of breakerEvents.filter((e) => e.result === "BLOCKED")) {
+    let i = 0; while (i + 1 < pts.length && pts[i + 1].m.at <= ev.at) i++;
+    const g = byPoint.get(i) || { n: 0, total: 0 }; g.n++; g.total += ev.amount; byPoint.set(i, g);
+  }
+  for (const [i, g] of byPoint) {
     const x = X(i), y = Y(pts[i].y) - 12;
-    s += `<g stroke="#ff5a5a" stroke-width="3"><line x1="${x - 6}" y1="${y - 6}" x2="${x + 6}" y2="${y + 6}"/><line x1="${x - 6}" y1="${y + 6}" x2="${x + 6}" y2="${y - 6}"/></g><title>${t("bloqueadoTitle")}${ev.valor.toFixed(2)} USDC</title>`;
+    s += `<g><title>${t("blockedTitle")}${g.n} × ${(g.total / g.n).toFixed(2)} USDC</title><g stroke="#ff5a5a" stroke-width="3"><line x1="${x - 6}" y1="${y - 6}" x2="${x + 6}" y2="${y + 6}"/><line x1="${x - 6}" y1="${y + 6}" x2="${x + 6}" y2="${y - 6}"/></g>${g.n > 1 ? `<text x="${x + 10}" y="${y + 4}" fill="#ff5a5a" font-size="12" font-weight="700">×${g.n}</text>` : ""}</g>`;
   }
-  $("grafico").innerHTML = s + "</svg>";
-  $("legenda-grafico").innerHTML = t("legenda") + (eventosDJ.length ? t("legendaDJ") : "");
+  $("chart").innerHTML = s + "</svg>";
+  $("chart-legend").innerHTML = t("legend") + (breakerEvents.length ? t("legendBr") : "");
 }
 
-function montar(endereco, movs) {
-  ultimo = { endereco, movs };
-  let receita = 0, despesa = 0;
-  const dias = {};
-  const linhas = [];
+function render(address, movs) {
+  last = { address, movs };
+  let revenue = 0, expenses = 0;
+  const days = {};
+  const rows = [];
   for (const m of movs) {
-    const entra = m.para === endereco;
-    const dia = m.quando.slice(0, 10);
-    dias[dia] = dias[dia] || { receita: 0, despesa: 0 };
-    if (entra) { receita += m.valor; dias[dia].receita += m.valor; }
-    else { despesa += m.valor; dias[dia].despesa += m.valor; }
-    linhas.push({ ...m, entra });
+    const incoming = m.to === address;
+    const day = m.at.slice(0, 10);
+    days[day] = days[day] || { revenue: 0, expenses: 0 };
+    if (incoming) { revenue += m.amount; days[day].revenue += m.amount; }
+    else { expenses += m.amount; days[day].expenses += m.amount; }
+    rows.push({ ...m, incoming });
   }
-  const lucro = receita - despesa;
-  $("receita").textContent = "+" + receita.toFixed(2);
-  $("despesa").textContent = "-" + despesa.toFixed(2);
-  $("lucro").textContent = dinheiro(lucro);
-  $("lucro").className = "valor " + (lucro >= 0 ? "verde" : "vermelho");
-  $("card-lucro").className = "card destaque " + (lucro >= 0 ? "verde" : "vermelho");
-  $("margem").textContent = margem(lucro, receita);
+  const profit = revenue - expenses;
+  $("revenue").textContent = "+" + revenue.toFixed(2);
+  $("expenses").textContent = "-" + expenses.toFixed(2);
+  $("profit").textContent = money(profit);
+  $("profit").className = "value " + (profit >= 0 ? "green" : "red");
+  $("profit-card").className = "card highlight " + (profit >= 0 ? "green" : "red");
+  $("margin").textContent = marginOf(profit, revenue);
 
-  grafico(endereco, movs);
-  $("destinos").innerHTML = ranking(movs.filter((m) => m.de === endereco), "para", despesa);
-  $("origens").innerHTML = ranking(movs.filter((m) => m.para === endereco), "de", receita);
+  chart(address, movs);
+  $("where-to").innerHTML = ranking(movs.filter((m) => m.from === address), "to", expenses);
+  $("where-from").innerHTML = ranking(movs.filter((m) => m.to === address), "from", revenue);
 
-  const maior = Math.max(0.0001, ...Object.values(dias).map((d) => Math.abs(d.receita - d.despesa)));
-  $("dias").innerHTML = Object.entries(dias).sort((a, b) => b[0].localeCompare(a[0])).map(([dia, d]) => {
-    const l = d.receita - d.despesa, cor = l >= 0 ? "verde" : "vermelho";
-    const largura = Math.max(4, Math.round((Math.abs(l) / maior) * 120));
-    return `<tr><td>${dia}</td><td class="verde">+${d.receita.toFixed(2)}</td><td class="vermelho">-${d.despesa.toFixed(2)}</td>
-      <td class="${cor}">${dinheiro(l)}</td><td>${margem(l, d.receita)}</td>
-      <td><span class="barra" style="width:${largura}px;background:var(--${cor})"></span></td></tr>`;
-  }).join("") || '<tr><td colspan="6">' + t("nenhumUSDC") + '</td></tr>';
+  const biggest = Math.max(0.0001, ...Object.values(days).map((d) => Math.abs(d.revenue - d.expenses)));
+  $("days").innerHTML = Object.entries(days).sort((a, b) => b[0].localeCompare(a[0])).map(([day, d]) => {
+    const p = d.revenue - d.expenses, color = p >= 0 ? "green" : "red";
+    const width = Math.max(4, Math.round((Math.abs(p) / biggest) * 120));
+    return `<tr><td>${day}</td><td class="green">+${d.revenue.toFixed(2)}</td><td class="red">-${d.expenses.toFixed(2)}</td>
+      <td class="${color}">${money(p)}</td><td>${marginOf(p, d.revenue)}</td>
+      <td><span class="bar" style="width:${width}px;background:var(--${color})"></span></td></tr>`;
+  }).join("") || '<tr><td colspan="6">' + t("noUsdc") + '</td></tr>';
 
-  $("extrato").innerHTML = linhas.reverse().map((m) => `<tr>
-      <td>${esc(m.quando.replace("T", " ").slice(0, 16))}</td>
-      <td class="${m.entra ? "verde" : "vermelho"}">${m.entra ? t("RECEITA") : t("DESPESA")}${m.via === "x402" ? '<span class="tag">x402</span>' : ""}${!m.entra && autorizadaPeloDono(m) ? '<span class="tag dono">' + t("autorizado") + '</span>' : ""}</td>
-      <td class="${m.entra ? "verde" : "vermelho"}">${m.entra ? "+" : "-"}${m.valor.toFixed(2)}</td>
-      <td>${m.entra ? t("de") : t("para")}${esc(curto(m.entra ? m.de : m.para))}</td>
-      <td><a href="https://stellar.expert/explorer/testnet/tx/${esc(m.hash)}" target="_blank" rel="noopener">${t("verTx")}</a></td></tr>`).join("")
-    || '<tr><td colspan="5">Nenhum movimento em USDC.</td></tr>';
-  $("resultado").hidden = false;
+  $("statement").innerHTML = rows.reverse().map((m) => `<tr>
+      <td>${esc(m.at.replace("T", " ").slice(0, 16))}</td>
+      <td class="${m.incoming ? "green" : "red"}">${m.incoming ? t("REVENUE") : t("EXPENSE")}${m.via === "x402" ? '<span class="tag">x402</span>' : ""}${!m.incoming && approvedByOwner(m) ? '<span class="tag owner">' + t("approved") + '</span>' : ""}</td>
+      <td class="${m.incoming ? "green" : "red"}">${m.incoming ? "+" : "-"}${m.amount.toFixed(2)}</td>
+      <td>${m.incoming ? t("from") : t("to")}${esc(short(m.incoming ? m.from : m.to))}</td>
+      <td><a href="https://stellar.expert/explorer/testnet/tx/${esc(m.hash)}" target="_blank" rel="noopener">${t("viewTx")}</a></td></tr>`).join("")
+    || '<tr><td colspan="5">' + t("noUsdc") + '</td></tr>';
+  $("result").hidden = false;
 }
 
-// Modo demo: copia salva dos pagamentos reais (docs/demo.json), gerada por "node salvar-demo.js".
-async function carregarDemo() {
-  $("erro").textContent = t("abrindoCopia");
+// Demo mode: saved copy of the real payments (docs/demo.json), made by "node save-demo.js".
+async function loadDemo() {
+  $("error").textContent = t("openingCopy");
   try {
     const r = await fetch("demo.json", { cache: "no-store" });
-    if (!r.ok) throw new Error(t("copiaNao"));
+    if (!r.ok) throw new Error(t("noCopy"));
     const d = await r.json();
-    eventosDJ = d.eventos || [];
-    $("endereco").value = d.agente;
-    $("aviso-demo").style.display = "block";
-    demoSalvoEm = esc(d.salvoEm.slice(0, 16).replace("T", " "));
-    $("aviso-demo").innerHTML = t("avisoDemo")(demoSalvoEm);
-    montar(d.agente, d.movimentos);
-    mostrarDecisoesSalvas();
-    $("erro").textContent = "";
+    breakerEvents = d.events || [];
+    $("address").value = d.agent;
+    $("demo-notice").style.display = "block";
+    demoSavedAt = esc(d.savedAt.slice(0, 16).replace("T", " "));
+    $("demo-notice").innerHTML = t("demoNotice")(demoSavedAt);
+    render(d.agent, d.movements);
+    showSavedDecisions();
+    $("error").textContent = "";
     history.replaceState(null, "", "?demo=1");
-  } catch (e) { $("erro").textContent = e.message; }
+  } catch (e) { $("error").textContent = e.message; }
 }
 
-async function carregar(endereco) {
-  $("aviso-demo").style.display = "none";
-  if (!modoLocal) { eventosDJ = []; $("disjuntor").style.display = "none"; } // marcas do disjuntor so existem no modo local (ou na copia salva)
-  $("erro").textContent = "";
-  if (!/^G[A-Z2-7]{55}$/.test(endereco)) { $("erro").textContent = t("enderecoInvalido"); return; }
-  $("erro").textContent = t("lendo");
+async function load(address) {
+  $("demo-notice").style.display = "none";
+  if (!localMode) { breakerEvents = []; $("breaker").style.display = "none"; } // breaker marks exist only in local mode (or in the saved copy)
+  $("error").textContent = "";
+  if (!/^G[A-Z2-7]{55}$/.test(address)) { $("error").textContent = t("badAddress"); return; }
+  $("error").textContent = t("reading");
   try {
-    montar(endereco, await lerMovimentos(endereco));
-    $("erro").textContent = "";
-    history.replaceState(null, "", "?a=" + endereco);
-  } catch (e) { $("erro").textContent = e.message; }
+    render(address, await readMovements(address));
+    $("error").textContent = "";
+    history.replaceState(null, "", "?a=" + address);
+  } catch (e) { $("error").textContent = e.message; }
 }
 
-// Lista de decisoes do disjuntor, com o motivo de cada uma (ao vivo ou da copia salva).
-function renderEventos(lista) {
-  $("dj-eventos").innerHTML = lista.map((ev) => {
-    const cor = ev.resultado === "BLOQUEADO" ? "vermelho" : ev.resultado === "PAGOU" ? "verde" : "amarelo";
-    return `<div class="evento"><b class="${cor}">${esc(t("res")[ev.resultado] || ev.resultado)}</b> — ${t("pagamentoDe")(ev.valor.toFixed(2))} · ${esc(ev.quando.slice(0, 10))} ${esc(ev.quando.slice(11, 19))} UTC
-      ${ev.motivos.length ? "<br><span class='amarelo'>" + ev.motivos.map((m) => esc(trMotivo(m))).join("; ") + "</span>" : ""}
-      ${ev.impacto ? "<br><span class='fraco'>" + esc(trMotivo(ev.impacto)) + "</span>" : ""}</div>`;
-  }).join("") || '<div class="evento">' + t("nenhumPag") + '</div>';
+// List of circuit breaker decisions, with the reason for each (live or from the saved copy).
+function renderEvents(list) {
+  $("br-events").innerHTML = list.map((ev) => {
+    const color = ev.result === "BLOCKED" ? "red" : ev.result === "PAID" ? "green" : "yellow";
+    return `<div class="event ev-${color}"><b class="${color}">${esc(t("res")[ev.result] || ev.result)}</b> — ${t("paymentOf")(ev.amount.toFixed(2))} · ${esc(ev.at.slice(0, 10))} ${esc(ev.at.slice(11, 19))} UTC
+      ${ev.reasons.length ? "<br><span class='yellow'>" + ev.reasons.map((m) => esc(trReason(m))).join("; ") + "</span>" : ""}
+      ${ev.impact ? "<br><span class='muted'>" + esc(trReason(ev.impact)) + "</span>" : ""}</div>`;
+  }).join("") || '<div class="event">' + t("noPayments") + '</div>';
 }
 
-// Na copia salva: mostra as decisoes do disjuntor (sem os cartoes ao vivo).
-function mostrarDecisoesSalvas() {
-  if (modoLocal) return; // no notebook, o painel ao vivo ja mostra
-  const decisoes = eventosDJ.filter((ev) => ev.resultado !== "PAGOU");
-  if (!decisoes.length) return;
-  $("disjuntor").style.display = "block";
-  $("dj-cards").style.display = "none";
-  $("dj-titulo").textContent = t("djSalvo");
-  renderEventos(decisoes);
+// In the saved copy: shows the breaker decisions (without the live cards).
+function showSavedDecisions() {
+  if (localMode) return; // on the computer, the live panel already shows them
+  const decisions = breakerEvents.filter((ev) => ev.result !== "PAID");
+  if (!decisions.length) return;
+  $("breaker").style.display = "block";
+  $("br-cards").style.display = "none";
+  $("br-title").textContent = t("brSaved");
+  renderEvents(decisions.slice(0, 4));
+  if (decisions.length > 4) {
+    $("br-events").insertAdjacentHTML("beforeend", `<button id="show-all" class="btn-secondary" type="button">${t("showAll")(decisions.length)}</button>`);
+    $("show-all").onclick = () => renderEvents(decisions);
+  }
 }
 
-// Disjuntor ao vivo: so existe quando o painel roda junto com "node servidores.js".
-async function atualizarDisjuntor() {
+// Live circuit breaker: only exists when the dashboard runs next to "node servers.js".
+async function refreshBreaker() {
   if (location.hostname.endsWith("github.io")) return false;
   try {
-    const r = await fetch("api/estado");
+    const r = await fetch("api/state");
     if (!r.ok) return false;
     const e = await r.json();
-    const mudou = e.eventos.length !== eventosDJ.length || (e.eventos[0] && eventosDJ[0] && e.eventos[0].quando !== eventosDJ[0].quando);
-    eventosDJ = e.eventos;
-    if (mudou && ultimo) carregar(ultimo.endereco);
-    modoLocal = true;
-    $("disjuntor").style.display = "block";
-    $("dj-lp").textContent = e.limites.porPagamento.toFixed(2);
-    $("dj-ld").textContent = e.limites.porDia.toFixed(2);
-    $("dj-status").textContent = e.pendentes ? t("esperando") : t("ligado");
-    $("dj-status").className = "valor " + (e.pendentes ? "amarelo" : "verde");
-    renderEventos(e.eventos.slice(0, 6));
-    return e.agente;
+    const changed = e.events.length !== breakerEvents.length || (e.events[0] && breakerEvents[0] && e.events[0].at !== breakerEvents[0].at);
+    breakerEvents = e.events;
+    if (changed && last) load(last.address);
+    localMode = true;
+    $("breaker").style.display = "block";
+    $("br-lp").textContent = e.limits.perPayment.toFixed(2);
+    $("br-ld").textContent = e.limits.perDay.toFixed(2);
+    $("br-status").textContent = e.pending ? t("waiting") : t("on");
+    $("br-status").className = "value " + (e.pending ? "yellow" : "green");
+    renderEvents(e.events.slice(0, 6));
+    return e.agent;
   } catch { return false; }
 }
 
-$("form").addEventListener("submit", (ev) => { ev.preventDefault(); carregar($("endereco").value.trim()); });
-$("ver-demo").addEventListener("click", carregarDemo);
-$("idioma").addEventListener("click", () => {
-  idioma = idioma === "en" ? "pt" : "en";
-  try { localStorage.setItem("dre-idioma", idioma); } catch {}
-  aplicarIdioma();
-  if (ultimo) montar(ultimo.endereco, ultimo.movs);
-  if (demoSalvoEm && $("aviso-demo").style.display === "block") { $("aviso-demo").innerHTML = t("avisoDemo")(demoSalvoEm); mostrarDecisoesSalvas(); }
-  atualizarDisjuntor();
+$("form").addEventListener("submit", (ev) => { ev.preventDefault(); load($("address").value.trim()); });
+$("view-demo").addEventListener("click", loadDemo);
+$("lang").addEventListener("click", () => {
+  lang = lang === "en" ? "pt" : "en";
+  try { localStorage.setItem("dre-lang", lang); } catch {}
+  applyLang();
+  if (last) render(last.address, last.movs);
+  if (demoSavedAt && $("demo-notice").style.display === "block") { $("demo-notice").innerHTML = t("demoNotice")(demoSavedAt); showSavedDecisions(); }
+  refreshBreaker();
 });
-aplicarIdioma();
+applyLang();
 
 (async () => {
-  if (new URLSearchParams(location.search).get("demo") === "1") { await atualizarDisjuntor(); return carregarDemo(); }
-  const doLink = new URLSearchParams(location.search).get("a");
-  const agenteLocal = await atualizarDisjuntor();
-  const inicial = doLink || agenteLocal;
-  if (inicial) { $("endereco").value = inicial; carregar(inicial); }
-  if (agenteLocal) setInterval(async () => { await atualizarDisjuntor(); }, 3000);
+  if (new URLSearchParams(location.search).get("demo") === "1") { await refreshBreaker(); return loadDemo(); }
+  const fromLink = new URLSearchParams(location.search).get("a");
+  const localAgent = await refreshBreaker();
+  const initial = fromLink || localAgent;
+  if (initial) { $("address").value = initial; load(initial); }
+  if (localAgent) setInterval(async () => { await refreshBreaker(); }, 3000);
 })();
 </script>
 </body>

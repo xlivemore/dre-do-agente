@@ -14,9 +14,9 @@ Built for **Stellar Hacks: Full Orbit** (DoraHacks, December 2026). Runs on **St
 ## How to evaluate in 2 minutes
 
 1. Open the [live dashboard](https://xlivemore.github.io/dre-do-agente/?a=GCTPH62K6H7IEAPBAEYCLKUTUZOYPOKKMJUSY5FSXWPYYWTQ2NUHB2DH) (phone or computer). It reads the agent's real testnet payments.
-2. Look at the totals (GANHO / PERDA, margin), then **DRE por dia**: the total is green, but one day is red.
-3. Click any **ver** in the statement: it opens the real transaction on stellar.expert.
-4. Click **Ver exemplo salvo** (or open [`?demo=1`](https://xlivemore.github.io/dre-do-agente/?demo=1)): a saved copy of the same real payments plus the circuit breaker's decisions (each with its reason), with the yellow dot (approved by the owner) and the red ✕ (blocked). It is clearly labeled as a copy, and it keeps working even if the testnet is reset.
+2. Look at the totals (PROFIT / LOSS, margin), then **P&L per day**: the total is green, but some days are red.
+3. Click any **view** in the statement: it opens the real transaction on stellar.expert.
+4. Click **View saved example** (or open [`?demo=1`](https://xlivemore.github.io/dre-do-agente/?demo=1)): a saved copy of the same real payments plus the circuit breaker's decisions (each with its reason), with the yellow dot (approved by the owner) and the red ✕ (blocked). It is clearly labeled as a copy, and it keeps working even if the testnet is reset.
 5. To see the breaker live and approve on your own phone, follow [Run it yourself](#run-it-yourself) (about 5 minutes).
 
 ## In one minute
@@ -52,7 +52,7 @@ One day the agent starts buying a premium data feed at **0.50 USDC** per call (a
 |---|---|---|
 | Agent spends | 100 × 0.50 = **50.00 USDC** | **0.00** — the first 0.50 purchase would make a 0.10 sale lose 0.40 (and is above the 0.05 limit), so it is stopped and the owner is asked |
 | Agent earns | 100 × 0.10 = 10.00 USDC | 0.00 — the agent cannot deliver, so **its client is not charged either** |
-| Result | **PERDA −40.00 USDC**, found later | **0.00 lost**, owner warned on the phone at the first attempt |
+| Result | **LOSS −40.00 USDC**, found later | **0.00 lost**, owner warned on the phone at the first attempt |
 
 The owner's phone shows exactly what is at stake:
 
@@ -104,12 +104,12 @@ Payments the breaker **blocked** have no transaction — that is the point. They
 | Working product (30) | Live dashboard (link above) reading real testnet payments; transactions in the table above; `npm test` green on GitHub Actions; full local run in about 5 minutes (Run it yourself) |
 | Innovation (25) | The breaker decides on **profit**, not only on spending: it knows the sale a purchase serves and stops a purchase that would make that sale lose money (even when total profit and limits are fine), stops a payment if total profit would turn negative, shows the owner the impact on today's result, and marks owner-approved purchases apart from agent mistakes |
 | Market fit (25) | For owners of AI agents that sell and buy through x402 on Stellar: an agent that earns is a small business, and the owner needs P&L and control before money is lost |
-| Code quality (20) | Small, readable Node.js modules; 15 offline tests (income statement, breaker rules, sale margin, simultaneous payments, no double counting, approve / deny / no answer, fail-closed, `protegerAgente` inside the official x402 client, translations) in CI; honest Limits section; AGPL-3.0 |
+| Code quality (20) | Small, readable Node.js modules; 15 offline tests (income statement, breaker rules, sale margin, simultaneous payments, no double counting, approve / deny / no answer, fail-closed, `protectAgent` inside the official x402 client, translations) in CI; honest Limits section; AGPL-3.0 |
 
 ## How it works
 
 ```
- Client ──x402 0.10 USDC──▶ Agent (/relatorio) ──x402 0.03 USDC──▶ Supplier (/dados)
+ Client ──x402 0.10 USDC──▶ Agent (/report) ──x402 0.03 USDC──▶ Supplier (/data)
                               │
                               │ before EVERY payment:
                               ▼
@@ -139,12 +139,12 @@ npm install github:xlivemore/dre-do-agente
 ```
 
 ```js
-const { protegerAgente, comVenda } = require("dre-do-agente");
+const { protectAgent, withSale } = require("dre-do-agente");
 
-protegerAgente(client, {
-  endereco: "G...your agent's Stellar address",
-  limites: { porPagamento: 0.05, porDia: 1.0 },   // USDC
-  app,                                             // optional: your Express app, to serve the phone approval page
+protectAgent(client, {
+  address: "G...your agent's Stellar address",
+  limits: { perPayment: 0.05, perDay: 1.0 },   // USDC
+  app,                                         // optional: your Express app, to serve the phone approval page
 });
 ```
 
@@ -153,10 +153,10 @@ From then on, before every payment the agent makes, the breaker reads the agent'
 To let it check the **margin of each sale**, wrap the purchases that serve a sale:
 
 ```js
-await comVenda(0.10, () => fetchPago(supplierUrl)); // this purchase serves a 0.10 sale
+await withSale(0.10, () => fetchWithPayment(supplierUrl)); // this purchase serves a 0.10 sale
 ```
 
-If the purchases for that sale would cost more than 0.10, the breaker stops them and tells the owner how much the sale would lose. Instead of the phone page you can pass `perguntarDono: async (request) => true | false` (for example, a chat message). A wrong configuration throws an error instead of running unprotected. `servidores.js` uses this same function.
+If the purchases for that sale would cost more than 0.10, the breaker stops them and tells the owner how much the sale would lose. Instead of the phone page you can pass `askOwner: async (request) => true | false` (for example, a chat message), and `onEvent: (decision) => {}` to log every decision. A wrong configuration throws an error instead of running unprotected. `servers.js` uses this same function.
 
 ## What this project does
 
@@ -186,7 +186,7 @@ npm install
 node setup.js
 ```
 
-`setup.js` creates three **testnet** wallets — client, agent, supplier — saved in `carteiras.secret` (never leaves your computer, ignored by git), funds them with test XLM for fees, and opens USDC trustlines. The first time, paste the client address it prints into the [Circle Faucet](https://faucet.circle.com) (USDC, Stellar Testnet), then run `node setup.js` again.
+`setup.js` creates three **testnet** wallets — client, agent, supplier — saved in `wallets.secret` (never leaves your computer, ignored by git), funds them with test XLM for fees, and opens USDC trustlines. The first time, paste the client address it prints into the [Circle Faucet](https://faucet.circle.com) (USDC, Stellar Testnet), then run `node setup.js` again.
 
 Then give the agent its first sale (it needs some USDC to buy data before it can sell a report):
 
@@ -197,16 +197,16 @@ node demo.js      # client pays the agent 5 USDC, agent pays the supplier 2 USDC
 **Terminal 1** (leave it open):
 
 ```
-node servidores.js
+node servers.js
 ```
 
-It starts the supplier (`/dados`, 0.03 USDC), the agent (`/relatorio`, 0.10 USDC), the dashboard at **http://localhost:3001**, and prints a private link for the phone approval page (open it on a phone on the same Wi-Fi).
+It starts the supplier (`/data`, 0.03 USDC), the agent (`/report`, 0.10 USDC), the dashboard at **http://localhost:3001**, and prints a private link for the phone approval page (open it on a phone on the same Wi-Fi).
 
 **Terminal 2:**
 
 ```
-node cliente-x402.js           # a normal sale: income statement goes up (GANHO +0.07)
-node cliente-x402.js premium   # the agent needs 0.50 data: the breaker trips and asks the phone
+node client-x402.js           # a normal sale: income statement goes up (PROFIT +0.07)
+node client-x402.js premium   # the agent needs 0.50 data: the breaker trips and asks the phone
 ```
 
 Other commands:
@@ -217,16 +217,16 @@ node dre.js       # income statement of the saved agent in the terminal
 node dre.js G...  # income statement of any testnet address
 ```
 
-**Saved copy for the dashboard:** `node salvar-demo.js` saves the agent's real payments (and, if `servidores.js` is running, the breaker's decisions) to `docs/demo.json`, shown by the dashboard with `?demo=1`.
+**Saved copy for the dashboard:** `node save-demo.js` saves the agent's real payments (and, if `servers.js` is running, the breaker's decisions) to `docs/demo.json`, shown by the dashboard with `?demo=1`.
 
-**Settings** (environment variables): `LIMITE_POR_PAGAMENTO` (default 0.05), `LIMITE_DIA` (default 1.00), `X402_FACILITADOR` (default `https://www.x402.org/facilitator`, the public testnet facilitator).
+**Settings** (environment variables): `LIMIT_PER_PAYMENT` (default 0.05), `LIMIT_PER_DAY` (default 1.00), `X402_FACILITATOR` (default `https://www.x402.org/facilitator`, the public testnet facilitator).
 
 ## Dashboard
 
 - **Public mode** (GitHub Pages, any phone): paste any Stellar testnet address, or link to `?a=G...`. It reads the network straight from the browser — no server, no keys.
-- **Local mode** (`node servidores.js`, http://localhost:3001): the same page plus the circuit breaker live — status (ON / WAITING FOR OWNER), limits, last decisions, and on the chart a **yellow dot** for purchases approved by the owner and a **red ✕** for payments the breaker blocked.
+- **Local mode** (`node servers.js`, http://localhost:3001): the same page plus the circuit breaker live — status (ON / WAITING FOR OWNER), limits, last decisions, and on the chart a **yellow dot** for purchases approved by the owner and a **red ✕** for payments the breaker blocked.
 
-The dashboard and the phone page are in **English by default**, with a **PT** button for Portuguese (the author's language: GANHO = profit, PERDA = loss).
+The dashboard and the phone page are in **English by default**, with a **PT** button for Portuguese (the author's language).
 
 It shows: revenue, expenses, net profit (PROFIT / LOSS), margin %, cumulative profit chart, where the money went, where revenue came from, income statement per day, and the full statement with x402 tags and transaction links.
 
@@ -248,33 +248,18 @@ It shows: revenue, expenses, net profit (PROFIT / LOSS), margin %, cumulative pr
 - **The breaker protects an agent that runs this code.** It lives inside the agent's program. A limit enforced by the wallet itself (Stellar smart accounts with spending-limit policies) is the next step.
 - **Testnet only.** No real money is involved.
 - **The phone approval page needs the same Wi-Fi** as the computer running the agent.
-- **"Profit" is cash-based:** revenue minus expenses as they happen on the network. The per-sale check works when the agent wraps purchases with `comVenda`, and the sale price comes from the agent's own code (in this demo, the report price), not from the network; the income statement itself does not yet split results per sale or endpoint.
+- **"Profit" is cash-based:** revenue minus expenses as they happen on the network. The per-sale check works when the agent wraps purchases with `withSale`, and the sale price comes from the agent's own code (in this demo, the report price), not from the network; the income statement itself does not yet split results per sale or endpoint.
 - **Simultaneous payments** are checked one at a time inside one agent process, and each approved payment stays reserved until it shows up in the network statement (then it is counted once, from the statement; at most 5 minutes). Several separate processes sharing one wallet are not coordinated.
 - **"Today" is the UTC day** (it turns at 21:00 in Brazil). The dashboard shows times in UTC.
-- Breaker events are kept in memory while `servidores.js` runs.
+- Breaker events are kept in memory while `servers.js` runs.
 
 ## Roadmap
 
 1. Spending limit enforced by a Stellar smart account (passkey approval), not only by the agent's code.
 2. Income statement per sale and per endpoint: "this endpoint earns +42%, that one loses −18%".
 3. Burn-rate and loop detection: "at this pace, today's budget ends in 18 minutes".
-4. Approval outside the same Wi-Fi (for example a Telegram bot, which needs no public server), using the `perguntarDono` option.
+4. Approval outside the same Wi-Fi (for example a Telegram bot, which needs no public server), using the `askOwner` option.
 5. Mainnet.
-
-## Glossary (the code is in Portuguese)
-
-The author is Brazilian, so names and comments in the code are in Portuguese. The screens are in English.
-
-| Portuguese | English |
-|---|---|
-| DRE (Demonstração do Resultado) | income statement / P&L |
-| receita / despesa / lucro | revenue / expense / profit |
-| GANHO / PERDA | PROFIT / LOSS |
-| disjuntor | circuit breaker |
-| agente / cliente / fornecedor | agent / client / supplier |
-| carteira | wallet |
-| aprovar / negar / dono | approve / deny / owner |
-| limite por pagamento / por dia | per-payment / daily limit |
 
 ## Project structure
 
@@ -282,17 +267,17 @@ The author is Brazilian, so names and comments in the code are in Portuguese. Th
 |---|---|
 | `src/stellar.js` | Stellar testnet: wallets, trustlines, USDC payments |
 | `src/x402.js` | x402: charge for a route; pay automatically when a route asks for payment |
-| `index.js`, `src/proteger.js` | `protegerAgente()`: plug the breaker into any x402 client |
-| `src/disjuntor.js` | Circuit breaker: limits and profit check before each payment |
-| `src/aprovacoes.js` | Phone approval page (APPROVE / DENY, EN/PT), private link with a secret key |
+| `index.js`, `src/protect.js` | `protectAgent()`: plug the breaker into any x402 client |
+| `src/breaker.js` | Circuit breaker: limits, profit check and sale margin before each payment (`withSale()`) |
+| `src/approvals.js` | Phone approval page (APPROVE / DENY, EN/PT), private link with a secret key |
 | `dre.js` | Reads the agent's USDC movements (normal and x402) and builds the income statement |
-| `servidores.js` | Supplier and agent paid services, dashboard, breaker events |
-| `cliente-x402.js` | Client buys a report through x402, then prints the agent's income statement |
+| `servers.js` | Supplier and agent paid services, dashboard, breaker events |
+| `client-x402.js` | Client buys a report through x402, then prints the agent's income statement |
 | `docs/index.html` | Dashboard (public on GitHub Pages; local mode adds the live breaker) |
 | `setup.js`, `demo.js` | Wallet setup and the agent's first sale |
-| `test/dre.test.js` | Automated tests (`npm test`): income statement, breaker rules, sale margin, simultaneous payments, approve / deny / no answer, fail-closed, `protegerAgente`, translations |
-| `salvar-demo.js` | Saves a copy of the agent's real payments for the dashboard's demo mode |
-| `exemplos/dre-xlm.js` | First prototype (XLM only) |
+| `test/breaker.test.js` | Automated tests (`npm test`): income statement, breaker rules, sale margin, simultaneous payments, approve / deny / no answer, fail-closed, `protectAgent`, translations |
+| `save-demo.js` | Saves a copy of the agent's real payments for the dashboard's demo mode |
+| `examples/dre-xlm.js` | First prototype (XLM only) |
 
 ## License
 

@@ -1,6 +1,6 @@
-// Entrada do pacote: o que outro projeto usa com require("dre-do-agente").
-const { protegerAgente } = require("./src/proteger");
-const { criarDisjuntor, verificar, situacao, comVenda } = require("./src/disjuntor");
-const { lerMovimentosUSDC, mostrarDRE } = require("./dre");
+// Package entry point: what another project gets with require("dre-do-agente").
+const { protectAgent } = require("./src/protect");
+const { createBreaker, check, summarize, withSale } = require("./src/breaker");
+const { readUsdcMovements, printPnL } = require("./dre");
 
-module.exports = { protegerAgente, comVenda, criarDisjuntor, verificar, situacao, lerMovimentosUSDC, mostrarDRE };
+module.exports = { protectAgent, withSale, createBreaker, check, summarize, readUsdcMovements, printPnL };

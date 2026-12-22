@@ -1,88 +1,91 @@
-// Funcoes basicas para falar com a rede de teste da Stellar.
+// Basic helpers to talk to the Stellar test network.
 const fs = require("fs");
 const path = require("path");
 const {
   Keypair, Horizon, TransactionBuilder, Networks, Operation, Asset, Memo, BASE_FEE,
 } = require("@stellar/stellar-sdk");
 
-const rede = new Horizon.Server("https://horizon-testnet.stellar.org");
+const horizon = new Horizon.Server("https://horizon-testnet.stellar.org");
 
-// USDC oficial da Circle na rede de teste (testnet) da Stellar.
+// Circle's official USDC on the Stellar test network (testnet).
 const USDC = new Asset("USDC", "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5");
 
-// As chaves ficam so no seu computador, neste arquivo (fora do GitHub).
-// Sao contas de TESTE. Nunca use este arquivo com dinheiro de verdade.
-const ARQUIVO_CARTEIRAS = path.join(__dirname, "..", "carteiras.secret");
-const NOMES = ["cliente", "agente", "fornecedor"];
+// The keys stay only on your computer, in this file (never on GitHub: *.secret is ignored).
+// These are TEST accounts. Never use this file with real money.
+const WALLETS_FILE = path.join(__dirname, "..", "wallets.secret");
+const LEGACY_WALLETS_FILE = path.join(__dirname, "..", "carteiras.secret"); // name used by early versions
+const LEGACY_NAMES = { client: "cliente", agent: "agente", supplier: "fornecedor" };
+const NAMES = ["client", "agent", "supplier"];
 
-function lerCarteiras() {
-  if (!fs.existsSync(ARQUIVO_CARTEIRAS)) return null;
-  const salvas = JSON.parse(fs.readFileSync(ARQUIVO_CARTEIRAS, "utf8"));
-  const carteiras = {};
-  for (const nome of NOMES) carteiras[nome] = Keypair.fromSecret(salvas[nome]);
-  return carteiras;
+function readWallets() {
+  const file = fs.existsSync(WALLETS_FILE) ? WALLETS_FILE : fs.existsSync(LEGACY_WALLETS_FILE) ? LEGACY_WALLETS_FILE : null;
+  if (!file) return null;
+  const saved = JSON.parse(fs.readFileSync(file, "utf8"));
+  const wallets = {};
+  for (const name of NAMES) wallets[name] = Keypair.fromSecret(saved[name] || saved[LEGACY_NAMES[name]]);
+  return wallets;
 }
 
-function salvarCarteiras(carteiras) {
-  const dados = {};
-  for (const nome of NOMES) dados[nome] = carteiras[nome].secret();
-  fs.writeFileSync(ARQUIVO_CARTEIRAS, JSON.stringify(dados, null, 2));
+function saveWallets(wallets) {
+  const data = {};
+  for (const name of NAMES) data[name] = wallets[name].secret();
+  fs.writeFileSync(WALLETS_FILE, JSON.stringify(data, null, 2));
 }
 
-async function contaExiste(endereco) {
-  try { await rede.loadAccount(endereco); return true; }
+async function accountExists(address) {
+  try { await horizon.loadAccount(address); return true; }
   catch (e) { if (e.response && e.response.status === 404) return false; throw e; }
 }
 
-async function pedirXlmDeTeste(endereco) {
-  const r = await fetch("https://friendbot.stellar.org?addr=" + endereco);
-  if (!r.ok) throw new Error("Friendbot recusou (" + r.status + "). Espere 1 minuto e tente de novo.");
+async function getTestXlm(address) {
+  const r = await fetch("https://friendbot.stellar.org?addr=" + address);
+  if (!r.ok) throw new Error("Friendbot refused (" + r.status + "). Wait 1 minute and try again.");
 }
 
-async function enviar(carteira, operacao, memo) {
-  const conta = await rede.loadAccount(carteira.publicKey());
-  let tx = new TransactionBuilder(conta, { fee: BASE_FEE, networkPassphrase: Networks.TESTNET })
-    .addOperation(operacao)
+async function submit(wallet, operation, memo) {
+  const account = await horizon.loadAccount(wallet.publicKey());
+  let tx = new TransactionBuilder(account, { fee: BASE_FEE, networkPassphrase: Networks.TESTNET })
+    .addOperation(operation)
     .setTimeout(60);
   if (memo) tx = tx.addMemo(Memo.text(memo));
   tx = tx.build();
-  tx.sign(carteira);
+  tx.sign(wallet);
   try {
-    const r = await rede.submitTransaction(tx);
+    const r = await horizon.submitTransaction(tx);
     return r.hash;
   } catch (e) {
-    const codigos = e.response && e.response.data && e.response.data.extras
+    const codes = e.response && e.response.data && e.response.data.extras
       ? JSON.stringify(e.response.data.extras.result_codes) : e.message;
-    throw new Error("A rede recusou a transacao: " + codigos);
+    throw new Error("The network rejected the transaction: " + codes);
   }
 }
 
-async function temLinhaUSDC(endereco) {
-  const conta = await rede.loadAccount(endereco);
-  return conta.balances.some(b => b.asset_code === USDC.code && b.asset_issuer === USDC.issuer);
+async function hasUsdcTrustline(address) {
+  const account = await horizon.loadAccount(address);
+  return account.balances.some((b) => b.asset_code === USDC.code && b.asset_issuer === USDC.issuer);
 }
 
-// Na Stellar, uma conta precisa "aceitar" o USDC antes de poder recebe-lo (trustline).
-async function aceitarUSDC(carteira) {
-  if (await temLinhaUSDC(carteira.publicKey())) return null;
-  return enviar(carteira, Operation.changeTrust({ asset: USDC }));
+// On Stellar, an account must "accept" USDC before it can receive it (trustline).
+async function acceptUsdc(wallet) {
+  if (await hasUsdcTrustline(wallet.publicKey())) return null;
+  return submit(wallet, Operation.changeTrust({ asset: USDC }));
 }
 
-async function saldoUSDC(endereco) {
-  const conta = await rede.loadAccount(endereco);
-  const linha = conta.balances.find(b => b.asset_code === USDC.code && b.asset_issuer === USDC.issuer);
-  return linha ? parseFloat(linha.balance) : 0;
+async function usdcBalance(address) {
+  const account = await horizon.loadAccount(address);
+  const line = account.balances.find((b) => b.asset_code === USDC.code && b.asset_issuer === USDC.issuer);
+  return line ? parseFloat(line.balance) : 0;
 }
 
-async function pagarUSDC(de, paraEndereco, valor, motivo) {
-  return enviar(de, Operation.payment({ destination: paraEndereco, asset: USDC, amount: String(valor) }), motivo);
+async function payUsdc(from, toAddress, amount, memo) {
+  return submit(from, Operation.payment({ destination: toAddress, asset: USDC, amount: String(amount) }), memo);
 }
 
-function linkTx(hash) {
+function txLink(hash) {
   return "https://stellar.expert/explorer/testnet/tx/" + hash;
 }
 
 module.exports = {
-  rede, USDC, NOMES, Keypair, lerCarteiras, salvarCarteiras, contaExiste,
-  pedirXlmDeTeste, aceitarUSDC, saldoUSDC, pagarUSDC, linkTx,
+  horizon, USDC, NAMES, Keypair, readWallets, saveWallets, accountExists,
+  getTestXlm, acceptUsdc, usdcBalance, payUsdc, txLink,
 };

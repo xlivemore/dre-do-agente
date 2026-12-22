@@ -1,45 +1,45 @@
-// Pecas do x402 na Stellar (pacotes oficiais @x402/*).
-// x402 = cobrar por uma pagina/API com o codigo HTTP 402 "Pagamento necessario".
-// Quem vende responde 402 com o preco; quem compra paga em USDC e pede de novo.
+// x402 building blocks on Stellar (official @x402/* packages).
+// x402 = charging for a page/API with the HTTP status code 402 "Payment Required".
+// The seller answers 402 with the price; the buyer pays in USDC and asks again.
 const { paymentMiddleware, x402ResourceServer } = require("@x402/express");
 const { HTTPFacilitatorClient } = require("@x402/core/server");
 const { wrapFetchWithPayment, x402Client, decodePaymentResponseHeader } = require("@x402/fetch");
 const { createEd25519Signer } = require("@x402/stellar");
-const { ExactStellarScheme: EsquemaServidor } = require("@x402/stellar/exact/server");
-const { ExactStellarScheme: EsquemaCliente } = require("@x402/stellar/exact/client");
+const { ExactStellarScheme: ServerScheme } = require("@x402/stellar/exact/server");
+const { ExactStellarScheme: ClientScheme } = require("@x402/stellar/exact/client");
 
-const REDE = "stellar:testnet";
-// Facilitador de teste da Coinbase: confere a assinatura e envia o pagamento para a rede.
-// Ele paga a taxa da rede, por isso o agente so precisa de USDC.
-const FACILITADOR = process.env.X402_FACILITADOR || "https://www.x402.org/facilitator";
+const NETWORK = "stellar:testnet";
+// Coinbase's test facilitator: checks the signature and submits the payment to the network.
+// It pays the network fee, so the agent only needs USDC.
+const FACILITATOR = process.env.X402_FACILITATOR || "https://www.x402.org/facilitator";
 
-// Lado de quem VENDE: protege rotas com preco em USDC.
-// rotas = { "GET /relatorio": { preco: "$0.10", recebedor: "G...", descricao: "..." } }
-function cobrarPor(rotas) {
-  const servidor = new x402ResourceServer(new HTTPFacilitatorClient({ url: FACILITADOR }))
-    .register(REDE, new EsquemaServidor());
+// SELLER side: protects routes with a price in USDC.
+// routes = { "GET /report": { price: "$0.10", payTo: "G...", description: "..." } }
+function chargeFor(routes) {
+  const server = new x402ResourceServer(new HTTPFacilitatorClient({ url: FACILITATOR }))
+    .register(NETWORK, new ServerScheme());
   const config = {};
-  for (const [rota, r] of Object.entries(rotas)) {
-    config[rota] = {
-      accepts: [{ scheme: "exact", price: r.preco, network: REDE, payTo: r.recebedor }],
-      description: r.descricao,
+  for (const [route, r] of Object.entries(routes)) {
+    config[route] = {
+      accepts: [{ scheme: "exact", price: r.price, network: NETWORK, payTo: r.payTo }],
+      description: r.description,
     };
   }
-  return paymentMiddleware(config, servidor);
+  return paymentMiddleware(config, server);
 }
 
-// Lado de quem COMPRA: um fetch que paga sozinho quando recebe 402.
-// Devolve tambem o "client" para ligarmos regras antes de cada pagamento (o disjuntor).
-function fetchQuePaga(carteira) {
-  const assinante = createEd25519Signer(carteira.secret(), REDE);
-  const client = new x402Client().register("stellar:*", new EsquemaCliente(assinante));
-  return { fetchPago: wrapFetchWithPayment(fetch, client), client };
+// BUYER side: a fetch that pays by itself when it gets a 402.
+// Also returns the "client", so rules can run before every payment (the circuit breaker).
+function payingFetch(wallet) {
+  const signer = createEd25519Signer(wallet.secret(), NETWORK);
+  const client = new x402Client().register("stellar:*", new ClientScheme(signer));
+  return { fetchWithPayment: wrapFetchWithPayment(fetch, client), client };
 }
 
-// Le o recibo que o vendedor devolve depois do pagamento (tem o hash da transacao).
-function lerRecibo(resposta) {
-  const h = resposta.headers.get("PAYMENT-RESPONSE") || resposta.headers.get("X-PAYMENT-RESPONSE");
+// Reads the receipt the seller returns after the payment (it has the transaction hash).
+function readReceipt(response) {
+  const h = response.headers.get("PAYMENT-RESPONSE") || response.headers.get("X-PAYMENT-RESPONSE");
   return h ? decodePaymentResponseHeader(h) : null;
 }
 
-module.exports = { REDE, FACILITADOR, cobrarPor, fetchQuePaga, lerRecibo };
+module.exports = { NETWORK, FACILITATOR, chargeFor, payingFetch, readReceipt };

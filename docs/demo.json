@@ -1,306 +1,306 @@
 {
-  "agente": "GCTPH62K6H7IEAPBAEYCLKUTUZOYPOKKMJUSY5FSXWPYYWTQ2NUHB2DH",
-  "salvoEm": "2026-12-22T00:38:50.118Z",
-  "rede": "stellar testnet",
-  "movimentos": [
-    {
-      "de": "GA5PT6V3H636YJY37AFRCLHEFKGBJRAMPJE2BJ5Z6RFVPWMJH22Y7OZH",
-      "para": "GCTPH62K6H7IEAPBAEYCLKUTUZOYPOKKMJUSY5FSXWPYYWTQ2NUHB2DH",
-      "valor": 5,
-      "via": "pagamento",
-      "hash": "555aa30142bb8ca799f41204bb14bce7adf498df90d81ed4b7826e7a93a78aa4",
-      "quando": "2026-12-19T01:35:30Z"
-    },
-    {
-      "de": "GCTPH62K6H7IEAPBAEYCLKUTUZOYPOKKMJUSY5FSXWPYYWTQ2NUHB2DH",
-      "para": "GB2TVG3DHINPYKULPVUDEWJY35GIGFRPURRGJLL7YESB3QUGRW7DCI2H",
-      "valor": 2,
-      "via": "pagamento",
-      "hash": "624d502a77d38f5214a8c3e1315b1c43c45e72087e5930139dbaf5e90ffd9e3f",
-      "quando": "2026-12-19T01:35:35Z"
-    },
-    {
-      "de": "GCTPH62K6H7IEAPBAEYCLKUTUZOYPOKKMJUSY5FSXWPYYWTQ2NUHB2DH",
-      "para": "GB2TVG3DHINPYKULPVUDEWJY35GIGFRPURRGJLL7YESB3QUGRW7DCI2H",
-      "valor": 0.03,
-      "via": "x402",
-      "hash": "a7417585238be5886c369badd4a29989c5b0d4ea343496408a32b4419c926e2f",
-      "quando": "2026-12-19T11:34:45Z"
-    },
-    {
-      "de": "GA5PT6V3H636YJY37AFRCLHEFKGBJRAMPJE2BJ5Z6RFVPWMJH22Y7OZH",
-      "para": "GCTPH62K6H7IEAPBAEYCLKUTUZOYPOKKMJUSY5FSXWPYYWTQ2NUHB2DH",
-      "valor": 0.1,
-      "via": "x402",
-      "hash": "c49e70c8c236621f3425de753575b523b641abb9a09aeb98d6dcf6960d09b0eb",
-      "quando": "2026-12-19T11:34:50Z"
-    },
-    {
-      "de": "GCTPH62K6H7IEAPBAEYCLKUTUZOYPOKKMJUSY5FSXWPYYWTQ2NUHB2DH",
-      "para": "GB2TVG3DHINPYKULPVUDEWJY35GIGFRPURRGJLL7YESB3QUGRW7DCI2H",
-      "valor": 0.03,
-      "via": "x402",
-      "hash": "5dd8fb2a422c4aa1dc802f624b60a1f6a49fe23f81e6c66bf1519962bc192282",
-      "quando": "2026-12-20T14:52:26Z"
-    },
-    {
-      "de": "GA5PT6V3H636YJY37AFRCLHEFKGBJRAMPJE2BJ5Z6RFVPWMJH22Y7OZH",
-      "para": "GCTPH62K6H7IEAPBAEYCLKUTUZOYPOKKMJUSY5FSXWPYYWTQ2NUHB2DH",
-      "valor": 0.1,
-      "via": "x402",
-      "hash": "1a7bdb1311adaff944559b09f1f7134725910790af4f5a2104b62938361f9d4f",
-      "quando": "2026-12-20T14:52:31Z"
-    },
-    {
-      "de": "GCTPH62K6H7IEAPBAEYCLKUTUZOYPOKKMJUSY5FSXWPYYWTQ2NUHB2DH",
-      "para": "GB2TVG3DHINPYKULPVUDEWJY35GIGFRPURRGJLL7YESB3QUGRW7DCI2H",
-      "valor": 0.03,
-      "via": "x402",
-      "hash": "202a0391497fdc3df3d8dd17a60056a5927a94ef195f776e56acd27631ddda79",
-      "quando": "2026-12-20T15:17:06Z"
-    },
-    {
-      "de": "GA5PT6V3H636YJY37AFRCLHEFKGBJRAMPJE2BJ5Z6RFVPWMJH22Y7OZH",
-      "para": "GCTPH62K6H7IEAPBAEYCLKUTUZOYPOKKMJUSY5FSXWPYYWTQ2NUHB2DH",
-      "valor": 0.1,
-      "via": "x402",
-      "hash": "2b3485fb2ddb7130083ab9728dcf738f096e65f8e107463a785b2be0368e6f2b",
-      "quando": "2026-12-20T15:17:11Z"
-    },
-    {
-      "de": "GCTPH62K6H7IEAPBAEYCLKUTUZOYPOKKMJUSY5FSXWPYYWTQ2NUHB2DH",
-      "para": "GB2TVG3DHINPYKULPVUDEWJY35GIGFRPURRGJLL7YESB3QUGRW7DCI2H",
-      "valor": 0.5,
-      "via": "x402",
-      "hash": "c131c9204541370ef7486c7d8945a14d9561f3e659968daa77b04116f1e9337c",
-      "quando": "2026-12-20T15:27:41Z"
-    },
-    {
-      "de": "GA5PT6V3H636YJY37AFRCLHEFKGBJRAMPJE2BJ5Z6RFVPWMJH22Y7OZH",
-      "para": "GCTPH62K6H7IEAPBAEYCLKUTUZOYPOKKMJUSY5FSXWPYYWTQ2NUHB2DH",
-      "valor": 0.1,
-      "via": "x402",
-      "hash": "6c885e2bf3b696a5f419cb64864715c41dd5758a53cd476e3ef8b05be16f2976",
-      "quando": "2026-12-20T15:27:46Z"
-    },
-    {
-      "de": "GCTPH62K6H7IEAPBAEYCLKUTUZOYPOKKMJUSY5FSXWPYYWTQ2NUHB2DH",
-      "para": "GB2TVG3DHINPYKULPVUDEWJY35GIGFRPURRGJLL7YESB3QUGRW7DCI2H",
-      "valor": 0.03,
-      "via": "x402",
-      "hash": "e752c9119a6fff94415ec3ed135b4db4e136147a86e145dcf6c81f7c8ca9b312",
-      "quando": "2026-12-21T03:25:26Z"
-    },
-    {
-      "de": "GA5PT6V3H636YJY37AFRCLHEFKGBJRAMPJE2BJ5Z6RFVPWMJH22Y7OZH",
-      "para": "GCTPH62K6H7IEAPBAEYCLKUTUZOYPOKKMJUSY5FSXWPYYWTQ2NUHB2DH",
-      "valor": 0.1,
-      "via": "x402",
-      "hash": "3a7375cac089e7b614813b8b0a7388834aada0542de9a17b2248473a2639e90c",
-      "quando": "2026-12-21T03:25:31Z"
-    },
-    {
-      "de": "GCTPH62K6H7IEAPBAEYCLKUTUZOYPOKKMJUSY5FSXWPYYWTQ2NUHB2DH",
-      "para": "GB2TVG3DHINPYKULPVUDEWJY35GIGFRPURRGJLL7YESB3QUGRW7DCI2H",
-      "valor": 0.5,
-      "via": "x402",
-      "hash": "c918d48e75ee7754e3fbf1b9cb6958799aa60136417387dbe3df8de149470b18",
-      "quando": "2026-12-21T11:40:26Z"
-    },
-    {
-      "de": "GA5PT6V3H636YJY37AFRCLHEFKGBJRAMPJE2BJ5Z6RFVPWMJH22Y7OZH",
-      "para": "GCTPH62K6H7IEAPBAEYCLKUTUZOYPOKKMJUSY5FSXWPYYWTQ2NUHB2DH",
-      "valor": 0.1,
-      "via": "x402",
-      "hash": "dd41aafc9b369131004e550a6414e004f3cc095d164e2ec4fb537515d39db839",
-      "quando": "2026-12-21T11:40:31Z"
-    },
-    {
-      "de": "GCTPH62K6H7IEAPBAEYCLKUTUZOYPOKKMJUSY5FSXWPYYWTQ2NUHB2DH",
-      "para": "GB2TVG3DHINPYKULPVUDEWJY35GIGFRPURRGJLL7YESB3QUGRW7DCI2H",
-      "valor": 0.5,
-      "via": "x402",
-      "hash": "0bb2ec2c1179c51316ae593d40f56078cd0e165aaea2eddf1609634583e8f0db",
-      "quando": "2026-12-22T00:10:52Z"
-    },
-    {
-      "de": "GA5PT6V3H636YJY37AFRCLHEFKGBJRAMPJE2BJ5Z6RFVPWMJH22Y7OZH",
-      "para": "GCTPH62K6H7IEAPBAEYCLKUTUZOYPOKKMJUSY5FSXWPYYWTQ2NUHB2DH",
-      "valor": 0.1,
-      "via": "x402",
-      "hash": "b84d3d365d0ee72921726baacff32520590d0d747345cc9432e2bc57b6eaa0cd",
-      "quando": "2026-12-22T00:10:57Z"
-    },
-    {
-      "de": "GCTPH62K6H7IEAPBAEYCLKUTUZOYPOKKMJUSY5FSXWPYYWTQ2NUHB2DH",
-      "para": "GB2TVG3DHINPYKULPVUDEWJY35GIGFRPURRGJLL7YESB3QUGRW7DCI2H",
-      "valor": 0.03,
-      "via": "x402",
-      "hash": "3ada4e29a6c264cbe4aab893116be95ecbae441529e1fa55804f15892528cf77",
-      "quando": "2026-12-22T00:25:32Z"
-    },
-    {
-      "de": "GA5PT6V3H636YJY37AFRCLHEFKGBJRAMPJE2BJ5Z6RFVPWMJH22Y7OZH",
-      "para": "GCTPH62K6H7IEAPBAEYCLKUTUZOYPOKKMJUSY5FSXWPYYWTQ2NUHB2DH",
-      "valor": 0.1,
-      "via": "x402",
-      "hash": "b784476898a3e655f310427ba41fd48ef2cb99a9b697e23f0893e988f1e6293f",
-      "quando": "2026-12-22T00:25:37Z"
-    },
-    {
-      "de": "GCTPH62K6H7IEAPBAEYCLKUTUZOYPOKKMJUSY5FSXWPYYWTQ2NUHB2DH",
-      "para": "GB2TVG3DHINPYKULPVUDEWJY35GIGFRPURRGJLL7YESB3QUGRW7DCI2H",
-      "valor": 0.03,
-      "via": "x402",
-      "hash": "fe8cc2958303d6c85ed8c07a9aa3dfd7d9acb3bad0e4b65dde10d3ba0b6c8d33",
-      "quando": "2026-12-22T00:28:02Z"
-    },
-    {
-      "de": "GA5PT6V3H636YJY37AFRCLHEFKGBJRAMPJE2BJ5Z6RFVPWMJH22Y7OZH",
-      "para": "GCTPH62K6H7IEAPBAEYCLKUTUZOYPOKKMJUSY5FSXWPYYWTQ2NUHB2DH",
-      "valor": 0.1,
-      "via": "x402",
-      "hash": "e220b1a8f0cd36d40b4bbacbf05f6589c0f6e795c46104d7c9209766cead1b7d",
-      "quando": "2026-12-22T00:28:07Z"
-    },
-    {
-      "de": "GCTPH62K6H7IEAPBAEYCLKUTUZOYPOKKMJUSY5FSXWPYYWTQ2NUHB2DH",
-      "para": "GB2TVG3DHINPYKULPVUDEWJY35GIGFRPURRGJLL7YESB3QUGRW7DCI2H",
-      "valor": 0.03,
-      "via": "x402",
-      "hash": "6a3b0486df33bdff991f73099dc170ce687f8e9b5cf488a8c28ec1786a272549",
-      "quando": "2026-12-22T00:34:07Z"
-    },
-    {
-      "de": "GA5PT6V3H636YJY37AFRCLHEFKGBJRAMPJE2BJ5Z6RFVPWMJH22Y7OZH",
-      "para": "GCTPH62K6H7IEAPBAEYCLKUTUZOYPOKKMJUSY5FSXWPYYWTQ2NUHB2DH",
-      "valor": 0.1,
-      "via": "x402",
-      "hash": "12bd6669e754e4c7c20a8a47ae1be32ab97eb8e1e88e08bd882d3d7a013321d9",
-      "quando": "2026-12-22T00:34:12Z"
-    }
-  ],
-  "eventos": [
-    {
-      "quando": "2026-12-22T00:34:03.062Z",
-      "valor": 0.03,
-      "resultado": "PAGOU",
-      "motivos": [],
-      "para": "GB2TVG3DHINPYKULPVUDEWJY35GIGFRPURRGJLL7YESB3QUGRW7DCI2H"
-    },
-    {
-      "quando": "2026-12-22T00:27:54.455Z",
-      "valor": 0.03,
-      "resultado": "PAGOU",
-      "motivos": [],
-      "para": "GB2TVG3DHINPYKULPVUDEWJY35GIGFRPURRGJLL7YESB3QUGRW7DCI2H"
-    },
-    {
-      "quando": "2026-12-22T00:25:28.225Z",
-      "valor": 0.03,
-      "resultado": "PAGOU",
-      "motivos": [],
-      "para": "GB2TVG3DHINPYKULPVUDEWJY35GIGFRPURRGJLL7YESB3QUGRW7DCI2H"
-    },
-    {
-      "quando": "2026-12-22T00:14:57.595Z",
-      "valor": 0.5,
-      "resultado": "BLOQUEADO",
-      "motivos": [
-        "a venda de 0.10 ficaria no prejuizo: custos de 0.50, PERDA -0.40"
-      ],
-      "impacto": "Se aprovar, o lucro de hoje vai de PERDA -0.40 para PERDA -0.90 USDC",
-      "para": "GB2TVG3DHINPYKULPVUDEWJY35GIGFRPURRGJLL7YESB3QUGRW7DCI2H"
-    },
-    {
-      "quando": "2026-12-22T00:10:48.390Z",
-      "valor": 0.5,
-      "resultado": "APROVADO PELO DONO",
-      "motivos": [
-        "a venda de 0.10 ficaria no prejuizo: custos de 0.50, PERDA -0.40"
-      ],
-      "impacto": "Se aprovar, o lucro de hoje vai de GANHO +0.00 para PERDA -0.50 USDC",
-      "para": "GB2TVG3DHINPYKULPVUDEWJY35GIGFRPURRGJLL7YESB3QUGRW7DCI2H"
-    },
-    {
-      "quando": "2026-12-22T00:07:52.860Z",
-      "valor": 0.5,
-      "resultado": "BLOQUEADO",
-      "motivos": [
-        "a venda de 0.10 ficaria no prejuizo: custos de 0.50, PERDA -0.40"
-      ],
-      "impacto": "Se aprovar, o lucro de hoje vai de GANHO +0.00 para PERDA -0.50 USDC",
-      "para": "GB2TVG3DHINPYKULPVUDEWJY35GIGFRPURRGJLL7YESB3QUGRW7DCI2H"
-    },
-    {
-      "quando": "2026-12-22T00:05:13.913Z",
-      "valor": 0.5,
-      "resultado": "BLOQUEADO",
-      "motivos": [
-        "a venda de 0.10 ficaria no prejuizo: custos de 0.50, PERDA -0.40"
-      ],
-      "impacto": "Se aprovar, o lucro de hoje vai de GANHO +0.00 para PERDA -0.50 USDC",
-      "para": "GB2TVG3DHINPYKULPVUDEWJY35GIGFRPURRGJLL7YESB3QUGRW7DCI2H"
-    },
-    {
-      "quando": "2026-12-21T23:45:40.199Z",
-      "valor": 0.5,
-      "resultado": "BLOQUEADO",
-      "motivos": [
-        "a venda de 0.10 ficaria no prejuizo: custos de 0.50, PERDA -0.40"
-      ],
-      "impacto": "Se aprovar, o lucro de hoje vai de PERDA -0.33 para PERDA -0.83 USDC",
-      "para": "GB2TVG3DHINPYKULPVUDEWJY35GIGFRPURRGJLL7YESB3QUGRW7DCI2H"
-    },
-    {
-      "quando": "2026-12-21T23:42:22.709Z",
-      "valor": 0.5,
-      "resultado": "BLOQUEADO",
-      "motivos": [
-        "a venda de 0.10 ficaria no prejuizo: custos de 0.50, PERDA -0.40"
-      ],
-      "impacto": "Se aprovar, o lucro de hoje vai de PERDA -0.33 para PERDA -0.83 USDC",
-      "para": "GB2TVG3DHINPYKULPVUDEWJY35GIGFRPURRGJLL7YESB3QUGRW7DCI2H"
-    },
-    {
-      "quando": "2026-12-21T23:37:34.090Z",
-      "valor": 0.5,
-      "resultado": "BLOQUEADO",
-      "motivos": [
-        "a venda de 0.10 ficaria no prejuizo: custos de 0.50, PERDA -0.40"
-      ],
-      "impacto": "Se aprovar, o lucro de hoje vai de PERDA -0.33 para PERDA -0.83 USDC",
-      "para": "GB2TVG3DHINPYKULPVUDEWJY35GIGFRPURRGJLL7YESB3QUGRW7DCI2H"
-    },
-    {
-      "quando": "2026-12-21T23:35:52.257Z",
-      "valor": 0.5,
-      "resultado": "BLOQUEADO",
-      "motivos": [
-        "a venda de 0.10 ficaria no prejuizo: custos de 0.50, PERDA -0.40"
-      ],
-      "impacto": "Se aprovar, o lucro de hoje vai de PERDA -0.33 para PERDA -0.83 USDC",
-      "para": "GB2TVG3DHINPYKULPVUDEWJY35GIGFRPURRGJLL7YESB3QUGRW7DCI2H"
-    },
-    {
-      "quando": "2026-12-21T11:40:19.551Z",
-      "valor": 0.5,
-      "resultado": "APROVADO PELO DONO",
-      "motivos": [
-        "pagamento de 0.50 passa do limite de 0.05 por pagamento"
-      ],
-      "impacto": "Se aprovar, o lucro de hoje vai de GANHO +0.07 para PERDA -0.43 USDC",
-      "para": "GB2TVG3DHINPYKULPVUDEWJY35GIGFRPURRGJLL7YESB3QUGRW7DCI2H"
-    },
-    {
-      "quando": "2026-12-21T11:37:18.798Z",
-      "valor": 0.5,
-      "resultado": "BLOQUEADO",
-      "motivos": [
-        "pagamento de 0.50 passa do limite de 0.05 por pagamento"
-      ],
-      "impacto": "Se aprovar, o lucro de hoje vai de GANHO +0.07 para PERDA -0.43 USDC",
-      "para": "GB2TVG3DHINPYKULPVUDEWJY35GIGFRPURRGJLL7YESB3QUGRW7DCI2H"
-    }
-  ]
+ "agent": "GCTPH62K6H7IEAPBAEYCLKUTUZOYPOKKMJUSY5FSXWPYYWTQ2NUHB2DH",
+ "savedAt": "2026-12-22T00:38:50.118Z",
+ "network": "stellar testnet",
+ "movements": [
+  {
+   "from": "GA5PT6V3H636YJY37AFRCLHEFKGBJRAMPJE2BJ5Z6RFVPWMJH22Y7OZH",
+   "to": "GCTPH62K6H7IEAPBAEYCLKUTUZOYPOKKMJUSY5FSXWPYYWTQ2NUHB2DH",
+   "amount": 5,
+   "via": "payment",
+   "hash": "555aa30142bb8ca799f41204bb14bce7adf498df90d81ed4b7826e7a93a78aa4",
+   "at": "2026-12-19T01:35:30Z"
+  },
+  {
+   "from": "GCTPH62K6H7IEAPBAEYCLKUTUZOYPOKKMJUSY5FSXWPYYWTQ2NUHB2DH",
+   "to": "GB2TVG3DHINPYKULPVUDEWJY35GIGFRPURRGJLL7YESB3QUGRW7DCI2H",
+   "amount": 2,
+   "via": "payment",
+   "hash": "624d502a77d38f5214a8c3e1315b1c43c45e72087e5930139dbaf5e90ffd9e3f",
+   "at": "2026-12-19T01:35:35Z"
+  },
+  {
+   "from": "GCTPH62K6H7IEAPBAEYCLKUTUZOYPOKKMJUSY5FSXWPYYWTQ2NUHB2DH",
+   "to": "GB2TVG3DHINPYKULPVUDEWJY35GIGFRPURRGJLL7YESB3QUGRW7DCI2H",
+   "amount": 0.03,
+   "via": "x402",
+   "hash": "a7417585238be5886c369badd4a29989c5b0d4ea343496408a32b4419c926e2f",
+   "at": "2026-12-19T11:34:45Z"
+  },
+  {
+   "from": "GA5PT6V3H636YJY37AFRCLHEFKGBJRAMPJE2BJ5Z6RFVPWMJH22Y7OZH",
+   "to": "GCTPH62K6H7IEAPBAEYCLKUTUZOYPOKKMJUSY5FSXWPYYWTQ2NUHB2DH",
+   "amount": 0.1,
+   "via": "x402",
+   "hash": "c49e70c8c236621f3425de753575b523b641abb9a09aeb98d6dcf6960d09b0eb",
+   "at": "2026-12-19T11:34:50Z"
+  },
+  {
+   "from": "GCTPH62K6H7IEAPBAEYCLKUTUZOYPOKKMJUSY5FSXWPYYWTQ2NUHB2DH",
+   "to": "GB2TVG3DHINPYKULPVUDEWJY35GIGFRPURRGJLL7YESB3QUGRW7DCI2H",
+   "amount": 0.03,
+   "via": "x402",
+   "hash": "5dd8fb2a422c4aa1dc802f624b60a1f6a49fe23f81e6c66bf1519962bc192282",
+   "at": "2026-12-20T14:52:26Z"
+  },
+  {
+   "from": "GA5PT6V3H636YJY37AFRCLHEFKGBJRAMPJE2BJ5Z6RFVPWMJH22Y7OZH",
+   "to": "GCTPH62K6H7IEAPBAEYCLKUTUZOYPOKKMJUSY5FSXWPYYWTQ2NUHB2DH",
+   "amount": 0.1,
+   "via": "x402",
+   "hash": "1a7bdb1311adaff944559b09f1f7134725910790af4f5a2104b62938361f9d4f",
+   "at": "2026-12-20T14:52:31Z"
+  },
+  {
+   "from": "GCTPH62K6H7IEAPBAEYCLKUTUZOYPOKKMJUSY5FSXWPYYWTQ2NUHB2DH",
+   "to": "GB2TVG3DHINPYKULPVUDEWJY35GIGFRPURRGJLL7YESB3QUGRW7DCI2H",
+   "amount": 0.03,
+   "via": "x402",
+   "hash": "202a0391497fdc3df3d8dd17a60056a5927a94ef195f776e56acd27631ddda79",
+   "at": "2026-12-20T15:17:06Z"
+  },
+  {
+   "from": "GA5PT6V3H636YJY37AFRCLHEFKGBJRAMPJE2BJ5Z6RFVPWMJH22Y7OZH",
+   "to": "GCTPH62K6H7IEAPBAEYCLKUTUZOYPOKKMJUSY5FSXWPYYWTQ2NUHB2DH",
+   "amount": 0.1,
+   "via": "x402",
+   "hash": "2b3485fb2ddb7130083ab9728dcf738f096e65f8e107463a785b2be0368e6f2b",
+   "at": "2026-12-20T15:17:11Z"
+  },
+  {
+   "from": "GCTPH62K6H7IEAPBAEYCLKUTUZOYPOKKMJUSY5FSXWPYYWTQ2NUHB2DH",
+   "to": "GB2TVG3DHINPYKULPVUDEWJY35GIGFRPURRGJLL7YESB3QUGRW7DCI2H",
+   "amount": 0.5,
+   "via": "x402",
+   "hash": "c131c9204541370ef7486c7d8945a14d9561f3e659968daa77b04116f1e9337c",
+   "at": "2026-12-20T15:27:41Z"
+  },
+  {
+   "from": "GA5PT6V3H636YJY37AFRCLHEFKGBJRAMPJE2BJ5Z6RFVPWMJH22Y7OZH",
+   "to": "GCTPH62K6H7IEAPBAEYCLKUTUZOYPOKKMJUSY5FSXWPYYWTQ2NUHB2DH",
+   "amount": 0.1,
+   "via": "x402",
+   "hash": "6c885e2bf3b696a5f419cb64864715c41dd5758a53cd476e3ef8b05be16f2976",
+   "at": "2026-12-20T15:27:46Z"
+  },
+  {
+   "from": "GCTPH62K6H7IEAPBAEYCLKUTUZOYPOKKMJUSY5FSXWPYYWTQ2NUHB2DH",
+   "to": "GB2TVG3DHINPYKULPVUDEWJY35GIGFRPURRGJLL7YESB3QUGRW7DCI2H",
+   "amount": 0.03,
+   "via": "x402",
+   "hash": "e752c9119a6fff94415ec3ed135b4db4e136147a86e145dcf6c81f7c8ca9b312",
+   "at": "2026-12-21T03:25:26Z"
+  },
+  {
+   "from": "GA5PT6V3H636YJY37AFRCLHEFKGBJRAMPJE2BJ5Z6RFVPWMJH22Y7OZH",
+   "to": "GCTPH62K6H7IEAPBAEYCLKUTUZOYPOKKMJUSY5FSXWPYYWTQ2NUHB2DH",
+   "amount": 0.1,
+   "via": "x402",
+   "hash": "3a7375cac089e7b614813b8b0a7388834aada0542de9a17b2248473a2639e90c",
+   "at": "2026-12-21T03:25:31Z"
+  },
+  {
+   "from": "GCTPH62K6H7IEAPBAEYCLKUTUZOYPOKKMJUSY5FSXWPYYWTQ2NUHB2DH",
+   "to": "GB2TVG3DHINPYKULPVUDEWJY35GIGFRPURRGJLL7YESB3QUGRW7DCI2H",
+   "amount": 0.5,
+   "via": "x402",
+   "hash": "c918d48e75ee7754e3fbf1b9cb6958799aa60136417387dbe3df8de149470b18",
+   "at": "2026-12-21T11:40:26Z"
+  },
+  {
+   "from": "GA5PT6V3H636YJY37AFRCLHEFKGBJRAMPJE2BJ5Z6RFVPWMJH22Y7OZH",
+   "to": "GCTPH62K6H7IEAPBAEYCLKUTUZOYPOKKMJUSY5FSXWPYYWTQ2NUHB2DH",
+   "amount": 0.1,
+   "via": "x402",
+   "hash": "dd41aafc9b369131004e550a6414e004f3cc095d164e2ec4fb537515d39db839",
+   "at": "2026-12-21T11:40:31Z"
+  },
+  {
+   "from": "GCTPH62K6H7IEAPBAEYCLKUTUZOYPOKKMJUSY5FSXWPYYWTQ2NUHB2DH",
+   "to": "GB2TVG3DHINPYKULPVUDEWJY35GIGFRPURRGJLL7YESB3QUGRW7DCI2H",
+   "amount": 0.5,
+   "via": "x402",
+   "hash": "0bb2ec2c1179c51316ae593d40f56078cd0e165aaea2eddf1609634583e8f0db",
+   "at": "2026-12-22T00:10:52Z"
+  },
+  {
+   "from": "GA5PT6V3H636YJY37AFRCLHEFKGBJRAMPJE2BJ5Z6RFVPWMJH22Y7OZH",
+   "to": "GCTPH62K6H7IEAPBAEYCLKUTUZOYPOKKMJUSY5FSXWPYYWTQ2NUHB2DH",
+   "amount": 0.1,
+   "via": "x402",
+   "hash": "b84d3d365d0ee72921726baacff32520590d0d747345cc9432e2bc57b6eaa0cd",
+   "at": "2026-12-22T00:10:57Z"
+  },
+  {
+   "from": "GCTPH62K6H7IEAPBAEYCLKUTUZOYPOKKMJUSY5FSXWPYYWTQ2NUHB2DH",
+   "to": "GB2TVG3DHINPYKULPVUDEWJY35GIGFRPURRGJLL7YESB3QUGRW7DCI2H",
+   "amount": 0.03,
+   "via": "x402",
+   "hash": "3ada4e29a6c264cbe4aab893116be95ecbae441529e1fa55804f15892528cf77",
+   "at": "2026-12-22T00:25:32Z"
+  },
+  {
+   "from": "GA5PT6V3H636YJY37AFRCLHEFKGBJRAMPJE2BJ5Z6RFVPWMJH22Y7OZH",
+   "to": "GCTPH62K6H7IEAPBAEYCLKUTUZOYPOKKMJUSY5FSXWPYYWTQ2NUHB2DH",
+   "amount": 0.1,
+   "via": "x402",
+   "hash": "b784476898a3e655f310427ba41fd48ef2cb99a9b697e23f0893e988f1e6293f",
+   "at": "2026-12-22T00:25:37Z"
+  },
+  {
+   "from": "GCTPH62K6H7IEAPBAEYCLKUTUZOYPOKKMJUSY5FSXWPYYWTQ2NUHB2DH",
+   "to": "GB2TVG3DHINPYKULPVUDEWJY35GIGFRPURRGJLL7YESB3QUGRW7DCI2H",
+   "amount": 0.03,
+   "via": "x402",
+   "hash": "fe8cc2958303d6c85ed8c07a9aa3dfd7d9acb3bad0e4b65dde10d3ba0b6c8d33",
+   "at": "2026-12-22T00:28:02Z"
+  },
+  {
+   "from": "GA5PT6V3H636YJY37AFRCLHEFKGBJRAMPJE2BJ5Z6RFVPWMJH22Y7OZH",
+   "to": "GCTPH62K6H7IEAPBAEYCLKUTUZOYPOKKMJUSY5FSXWPYYWTQ2NUHB2DH",
+   "amount": 0.1,
+   "via": "x402",
+   "hash": "e220b1a8f0cd36d40b4bbacbf05f6589c0f6e795c46104d7c9209766cead1b7d",
+   "at": "2026-12-22T00:28:07Z"
+  },
+  {
+   "from": "GCTPH62K6H7IEAPBAEYCLKUTUZOYPOKKMJUSY5FSXWPYYWTQ2NUHB2DH",
+   "to": "GB2TVG3DHINPYKULPVUDEWJY35GIGFRPURRGJLL7YESB3QUGRW7DCI2H",
+   "amount": 0.03,
+   "via": "x402",
+   "hash": "6a3b0486df33bdff991f73099dc170ce687f8e9b5cf488a8c28ec1786a272549",
+   "at": "2026-12-22T00:34:07Z"
+  },
+  {
+   "from": "GA5PT6V3H636YJY37AFRCLHEFKGBJRAMPJE2BJ5Z6RFVPWMJH22Y7OZH",
+   "to": "GCTPH62K6H7IEAPBAEYCLKUTUZOYPOKKMJUSY5FSXWPYYWTQ2NUHB2DH",
+   "amount": 0.1,
+   "via": "x402",
+   "hash": "12bd6669e754e4c7c20a8a47ae1be32ab97eb8e1e88e08bd882d3d7a013321d9",
+   "at": "2026-12-22T00:34:12Z"
+  }
+ ],
+ "events": [
+  {
+   "at": "2026-12-22T00:34:03.062Z",
+   "amount": 0.03,
+   "result": "PAID",
+   "reasons": [],
+   "to": "GB2TVG3DHINPYKULPVUDEWJY35GIGFRPURRGJLL7YESB3QUGRW7DCI2H"
+  },
+  {
+   "at": "2026-12-22T00:27:54.455Z",
+   "amount": 0.03,
+   "result": "PAID",
+   "reasons": [],
+   "to": "GB2TVG3DHINPYKULPVUDEWJY35GIGFRPURRGJLL7YESB3QUGRW7DCI2H"
+  },
+  {
+   "at": "2026-12-22T00:25:28.225Z",
+   "amount": 0.03,
+   "result": "PAID",
+   "reasons": [],
+   "to": "GB2TVG3DHINPYKULPVUDEWJY35GIGFRPURRGJLL7YESB3QUGRW7DCI2H"
+  },
+  {
+   "at": "2026-12-22T00:14:57.595Z",
+   "amount": 0.5,
+   "result": "BLOCKED",
+   "reasons": [
+    "the sale of 0.10 would lose money: costs 0.50, LOSS -0.40"
+   ],
+   "impact": "If approved, today's profit goes from LOSS -0.40 to LOSS -0.90 USDC",
+   "to": "GB2TVG3DHINPYKULPVUDEWJY35GIGFRPURRGJLL7YESB3QUGRW7DCI2H"
+  },
+  {
+   "at": "2026-12-22T00:10:48.390Z",
+   "amount": 0.5,
+   "result": "APPROVED_BY_OWNER",
+   "reasons": [
+    "the sale of 0.10 would lose money: costs 0.50, LOSS -0.40"
+   ],
+   "impact": "If approved, today's profit goes from PROFIT +0.00 to LOSS -0.50 USDC",
+   "to": "GB2TVG3DHINPYKULPVUDEWJY35GIGFRPURRGJLL7YESB3QUGRW7DCI2H"
+  },
+  {
+   "at": "2026-12-22T00:07:52.860Z",
+   "amount": 0.5,
+   "result": "BLOCKED",
+   "reasons": [
+    "the sale of 0.10 would lose money: costs 0.50, LOSS -0.40"
+   ],
+   "impact": "If approved, today's profit goes from PROFIT +0.00 to LOSS -0.50 USDC",
+   "to": "GB2TVG3DHINPYKULPVUDEWJY35GIGFRPURRGJLL7YESB3QUGRW7DCI2H"
+  },
+  {
+   "at": "2026-12-22T00:05:13.913Z",
+   "amount": 0.5,
+   "result": "BLOCKED",
+   "reasons": [
+    "the sale of 0.10 would lose money: costs 0.50, LOSS -0.40"
+   ],
+   "impact": "If approved, today's profit goes from PROFIT +0.00 to LOSS -0.50 USDC",
+   "to": "GB2TVG3DHINPYKULPVUDEWJY35GIGFRPURRGJLL7YESB3QUGRW7DCI2H"
+  },
+  {
+   "at": "2026-12-21T23:45:40.199Z",
+   "amount": 0.5,
+   "result": "BLOCKED",
+   "reasons": [
+    "the sale of 0.10 would lose money: costs 0.50, LOSS -0.40"
+   ],
+   "impact": "If approved, today's profit goes from LOSS -0.33 to LOSS -0.83 USDC",
+   "to": "GB2TVG3DHINPYKULPVUDEWJY35GIGFRPURRGJLL7YESB3QUGRW7DCI2H"
+  },
+  {
+   "at": "2026-12-21T23:42:22.709Z",
+   "amount": 0.5,
+   "result": "BLOCKED",
+   "reasons": [
+    "the sale of 0.10 would lose money: costs 0.50, LOSS -0.40"
+   ],
+   "impact": "If approved, today's profit goes from LOSS -0.33 to LOSS -0.83 USDC",
+   "to": "GB2TVG3DHINPYKULPVUDEWJY35GIGFRPURRGJLL7YESB3QUGRW7DCI2H"
+  },
+  {
+   "at": "2026-12-21T23:37:34.090Z",
+   "amount": 0.5,
+   "result": "BLOCKED",
+   "reasons": [
+    "the sale of 0.10 would lose money: costs 0.50, LOSS -0.40"
+   ],
+   "impact": "If approved, today's profit goes from LOSS -0.33 to LOSS -0.83 USDC",
+   "to": "GB2TVG3DHINPYKULPVUDEWJY35GIGFRPURRGJLL7YESB3QUGRW7DCI2H"
+  },
+  {
+   "at": "2026-12-21T23:35:52.257Z",
+   "amount": 0.5,
+   "result": "BLOCKED",
+   "reasons": [
+    "the sale of 0.10 would lose money: costs 0.50, LOSS -0.40"
+   ],
+   "impact": "If approved, today's profit goes from LOSS -0.33 to LOSS -0.83 USDC",
+   "to": "GB2TVG3DHINPYKULPVUDEWJY35GIGFRPURRGJLL7YESB3QUGRW7DCI2H"
+  },
+  {
+   "at": "2026-12-21T11:40:19.551Z",
+   "amount": 0.5,
+   "result": "APPROVED_BY_OWNER",
+   "reasons": [
+    "payment of 0.50 is above the per-payment limit of 0.05"
+   ],
+   "impact": "If approved, today's profit goes from PROFIT +0.07 to LOSS -0.43 USDC",
+   "to": "GB2TVG3DHINPYKULPVUDEWJY35GIGFRPURRGJLL7YESB3QUGRW7DCI2H"
+  },
+  {
+   "at": "2026-12-21T11:37:18.798Z",
+   "amount": 0.5,
+   "result": "BLOCKED",
+   "reasons": [
+    "payment of 0.50 is above the per-payment limit of 0.05"
+   ],
+   "impact": "If approved, today's profit goes from PROFIT +0.07 to LOSS -0.43 USDC",
+   "to": "GB2TVG3DHINPYKULPVUDEWJY35GIGFRPURRGJLL7YESB3QUGRW7DCI2H"
+  }
+ ]
 }

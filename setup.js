@@ -1,40 +1,40 @@
-// Passo 1: cria (ou reaproveita) as 3 carteiras de teste e prepara o USDC.
+// Step 1: creates (or reuses) the 3 test wallets and prepares USDC.
 const s = require("./src/stellar");
 
 (async () => {
-  let carteiras = s.lerCarteiras();
-  if (!carteiras) {
-    carteiras = {};
-    for (const nome of s.NOMES) carteiras[nome] = s.Keypair.random();
-    s.salvarCarteiras(carteiras);
-    console.log("Carteiras novas criadas e salvas em carteiras.secret (so no seu computador).");
+  let wallets = s.readWallets();
+  if (!wallets) {
+    wallets = {};
+    for (const name of s.NAMES) wallets[name] = s.Keypair.random();
+    s.saveWallets(wallets);
+    console.log("New wallets created and saved in wallets.secret (only on your computer).");
   } else {
-    console.log("Usando as carteiras ja salvas em carteiras.secret.");
+    console.log("Using the wallets already saved on this computer.");
   }
 
-  for (const nome of s.NOMES) {
-    const endereco = carteiras[nome].publicKey();
-    if (!(await s.contaExiste(endereco))) {
-      await s.pedirXlmDeTeste(endereco);
-      console.log("  " + nome.padEnd(11) + "recebeu XLM de teste (para pagar as taxas da rede)");
+  for (const name of s.NAMES) {
+    const address = wallets[name].publicKey();
+    if (!(await s.accountExists(address))) {
+      await s.getTestXlm(address);
+      console.log("  " + name.padEnd(10) + "got test XLM (to pay network fees)");
     }
-    const hash = await s.aceitarUSDC(carteiras[nome]);
-    if (hash) console.log("  " + nome.padEnd(11) + "agora aceita USDC  " + s.linkTx(hash));
+    const hash = await s.acceptUsdc(wallets[name]);
+    if (hash) console.log("  " + name.padEnd(10) + "now accepts USDC  " + s.txLink(hash));
   }
 
-  console.log("\nEnderecos:");
-  for (const nome of s.NOMES) console.log("  " + nome.padEnd(11) + carteiras[nome].publicKey());
+  console.log("\nAddresses:");
+  for (const name of s.NAMES) console.log("  " + name.padEnd(10) + wallets[name].publicKey());
 
-  const saldo = await s.saldoUSDC(carteiras.cliente.publicKey());
-  console.log("\nSaldo do cliente: " + saldo.toFixed(2) + " USDC de teste");
-  if (saldo < 10) {
-    console.log("\nFALTA USDC NO CLIENTE. Faca isto uma vez:");
-    console.log("  1. Abra https://faucet.circle.com");
-    console.log("  2. Escolha USDC e a rede Stellar Testnet");
-    console.log("  3. Cole o endereco do CLIENTE:");
-    console.log("     " + carteiras.cliente.publicKey());
-    console.log("  4. Clique em enviar e depois rode de novo: node setup.js");
+  const balance = await s.usdcBalance(wallets.client.publicKey());
+  console.log("\nClient balance: " + balance.toFixed(2) + " test USDC");
+  if (balance < 10) {
+    console.log("\nTHE CLIENT NEEDS USDC. Do this once:");
+    console.log("  1. Open https://faucet.circle.com");
+    console.log("  2. Choose USDC and the Stellar Testnet network");
+    console.log("  3. Paste the CLIENT address:");
+    console.log("     " + wallets.client.publicKey());
+    console.log("  4. Click send, then run again: node setup.js");
   } else {
-    console.log("\nTudo pronto. Agora rode: node demo.js");
+    console.log("\nAll set. Now run: node demo.js");
   }
-})().catch(e => console.log("ERRO:", e.message));
+})().catch((e) => console.log("ERROR:", e.message));

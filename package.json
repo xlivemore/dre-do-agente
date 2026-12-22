@@ -1,15 +1,15 @@
 {
   "name": "dre-do-agente",
   "version": "1.0.0",
-  "description": "Profit & Loss (DRE) for AI agents on Stellar",
+  "description": "P&L (DRE) and circuit breaker for AI agents that earn and spend USDC via x402 on Stellar",
   "main": "index.js",
   "scripts": {
     "setup": "node setup.js",
     "demo": "node demo.js",
-    "dre": "node dre.js",
-    "servidores": "node servidores.js",
-    "x402": "node cliente-x402.js",
-    "salvar-demo": "node salvar-demo.js",
+    "pnl": "node dre.js",
+    "servers": "node servers.js",
+    "client": "node client-x402.js",
+    "save-demo": "node save-demo.js",
     "test": "node --test"
   },
   "author": "Iranilton Ribas Caires (xlivemore)",

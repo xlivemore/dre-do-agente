@@ -1,24 +1,24 @@
-// Passo 2: simula um dia de trabalho do agente e mostra o DRE.
+// Step 2: simulates a working day of the agent and prints its P&L.
 const s = require("./src/stellar");
-const { mostrarDRE } = require("./dre");
+const { printPnL } = require("./dre");
 
 (async () => {
-  const c = s.lerCarteiras();
-  if (!c) return console.log("Rode primeiro: node setup.js");
+  const w = s.readWallets();
+  if (!w) return console.log("Run first: node setup.js");
 
-  const saldo = await s.saldoUSDC(c.cliente.publicKey());
-  if (saldo < 5) return console.log("O cliente tem so " + saldo.toFixed(2) + " USDC. Rode node setup.js e siga as instrucoes.");
+  const balance = await s.usdcBalance(w.client.publicKey());
+  if (balance < 5) return console.log("The client has only " + balance.toFixed(2) + " USDC. Run node setup.js and follow the instructions.");
 
-  console.log("O cliente paga o agente pelo relatorio (RECEITA do agente)...");
-  let h = await s.pagarUSDC(c.cliente, c.agente.publicKey(), 5, "venda relatorio");
-  console.log("  " + s.linkTx(h));
+  console.log("The client pays the agent for a report (agent REVENUE)...");
+  let h = await s.payUsdc(w.client, w.agent.publicKey(), 5, "report sale");
+  console.log("  " + s.txLink(h));
 
-  console.log("O agente paga o fornecedor pelos dados (DESPESA do agente)...");
-  h = await s.pagarUSDC(c.agente, c.fornecedor.publicKey(), 2, "compra dados");
-  console.log("  " + s.linkTx(h));
+  console.log("The agent pays the supplier for data (agent EXPENSE)...");
+  h = await s.payUsdc(w.agent, w.supplier.publicKey(), 2, "data purchase");
+  console.log("  " + s.txLink(h));
 
-  await mostrarDRE(c.agente.publicKey(), {
-    [c.cliente.publicKey()]: "Cliente",
-    [c.fornecedor.publicKey()]: "Fornecedor",
+  await printPnL(w.agent.publicKey(), {
+    [w.client.publicKey()]: "Client",
+    [w.supplier.publicKey()]: "Supplier",
   });
-})().catch(e => console.log("ERRO:", e.message));
+})().catch((e) => console.log("ERROR:", e.message));
