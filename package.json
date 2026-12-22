@@ -10,7 +10,8 @@
     "servers": "node servers.js",
     "client": "node client-x402.js",
     "save-demo": "node save-demo.js",
-    "test": "node --test"
+    "test": "node --test",
+    "demo:offline": "node offline-demo.js"
   },
   "author": "Iranilton Ribas Caires (xlivemore)",
   "license": "AGPL-3.0-only",

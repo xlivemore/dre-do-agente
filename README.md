@@ -22,7 +22,8 @@ Built for **Stellar Hacks: Full Orbit** (DoraHacks, December 2026). Runs on **St
 2. Look at the totals (PROFIT / LOSS, margin), then **P&L per day**: the total is green, but some days are red.
 3. Click any **view** in the statement: it opens the real transaction on stellar.expert.
 4. Click **View saved example** (or open [`?demo=1`](https://xlivemore.github.io/dre-do-agente/?demo=1)): a saved copy of the same real payments plus the circuit breaker's decisions (each with its reason), with the yellow dot (approved by the owner) and the red ✕ (blocked). It is clearly labeled as a copy, and it keeps working even if the testnet is reset.
-5. To see the breaker live and approve on your own phone, follow [Run it yourself](#run-it-yourself) (about 5 minutes).
+5. **No wallet, 30 seconds:** `git clone https://github.com/xlivemore/dre-do-agente && cd dre-do-agente && npm install && npm run demo:offline` runs the real breaker code against a simulated statement: a normal sale, then a 0.50 purchase for a 0.10 sale that is denied, approved and left unanswered.
+6. To see the breaker live and approve on your own phone, follow [Run it yourself](#run-it-yourself) (about 5 minutes).
 
 ## Why I built this
 
@@ -114,7 +115,7 @@ Payments the breaker **blocked** have no transaction — that is the point. They
 
 | Criterion | Where to check it |
 |---|---|
-| Working product (30) | Live dashboard (link above) reading real testnet payments; transactions in the table above; `npm test` green on GitHub Actions; full local run in about 5 minutes (Run it yourself) |
+| Working product (30) | Live dashboard (link above) reading real testnet payments; transactions in the table above; `npm test` and `npm run demo:offline` green on GitHub Actions; full local run in about 5 minutes (Run it yourself) |
 | Innovation (25) | The breaker decides on **profit**, not only on spending: it knows the sale a purchase serves and stops a purchase that would make that sale lose money (even when total profit and limits are fine), stops a payment if total profit would turn negative, shows the owner the impact on today's result, and marks owner-approved purchases apart from agent mistakes |
 | Market fit (25) | For owners of AI agents that sell and buy through x402 on Stellar: an agent that earns is a small business, and the owner needs P&L and control before money is lost |
 | Code quality (20) | Small, readable Node.js modules; 15 offline tests (income statement, breaker rules, sale margin, simultaneous payments, no double counting, approve / deny / no answer, fail-closed, `protectAgent` inside the official x402 client, translations) in CI; honest Limits section; AGPL-3.0 |
@@ -191,6 +192,8 @@ If the purchases for that sale would cost more than 0.10, the breaker stops them
 ## Run it yourself
 
 Requirements: [Node.js](https://nodejs.org) 20 or newer.
+
+**Just want to see the breaker decide?** `npm install && npm run demo:offline` — no wallet, no internet, about 30 seconds.
 
 ```
 git clone https://github.com/xlivemore/dre-do-agente
@@ -289,6 +292,7 @@ It shows: revenue, expenses, net profit (PROFIT / LOSS), margin %, cumulative pr
 | `docs/index.html` | Dashboard (public on GitHub Pages; local mode adds the live breaker) |
 | `setup.js`, `demo.js` | Wallet setup and the agent's first sale |
 | `test/breaker.test.js` | Automated tests (`npm test`): income statement, breaker rules, sale margin, simultaneous payments, approve / deny / no answer, fail-closed, `protectAgent`, translations |
+| `offline-demo.js` | 30-second demo with no wallet and no internet: the real breaker code against a simulated statement (`npm run demo:offline`, also run in CI) |
 | `save-demo.js` | Saves a copy of the agent's real payments for the dashboard's demo mode |
 | `examples/dre-xlm.js` | First prototype (XLM only) |
 
