@@ -9,10 +9,13 @@
 **Live dashboard (no install, works on a phone):**
 **https://xlivemore.github.io/dre-do-agente/?a=GCTPH62K6H7IEAPBAEYCLKUTUZOYPOKKMJUSY5FSXWPYYWTQ2NUHB2DH**
 
+**Demo video (1:35, English narration):** https://youtu.be/dcIS22SmdI0 — phone approval (deny / approve / no answer), dashboard and on-chain proof.
+
 Built for **Stellar Hacks: Full Orbit** (DoraHacks, December 2026). Runs on **Stellar testnet** with **Circle testnet USDC**. Everything below can be checked on the network.
 
 ## How to evaluate in 2 minutes
 
+0. Watch the [demo video](https://youtu.be/dcIS22SmdI0) (1:35).
 1. Open the [live dashboard](https://xlivemore.github.io/dre-do-agente/?a=GCTPH62K6H7IEAPBAEYCLKUTUZOYPOKKMJUSY5FSXWPYYWTQ2NUHB2DH) (phone or computer). It reads the agent's real testnet payments.
 2. Look at the totals (PROFIT / LOSS, margin), then **P&L per day**: the total is green, but some days are red.
 3. Click any **view** in the statement: it opens the real transaction on stellar.expert.
