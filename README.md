@@ -54,6 +54,28 @@ Many agent tools track or cap what an agent **spends**. But an agent that sells 
 
 A wallet balance going down does not answer any of these. An income statement does.
 
+## Related work: what is different
+
+I reviewed the tools that already control what AI agents spend with x402. Spending guards exist, several of them in this same hackathon, and some are stronger than this project in one point: they enforce the limit on-chain, in the wallet itself. Examples: [AllowanceKit](https://github.com/fskroes/AllowanceKit), [SpendVeto](https://github.com/revanthrajeev/spendveto), [Stellar OrbitGuard](https://github.com/boowenchen/stellar-orbitguard), [Agent Spend Guardian](https://github.com/neqro/agent-spend-guardian) and [Stellar x402 Budget Guard](https://github.com/makhs1923-blip/stellar-x402-budget-guard).
+
+They answer **"is my agent spending too much?"**. DRE do Agente answers **"is my agent making money?"**
+
+| | Spending guards (examples above) | DRE do Agente |
+|---|---|---|
+| Per-payment limit | ✅ | ✅ |
+| Daily limit | ✅ | ✅ |
+| Human approval | ✅ (most) | ✅ on the phone |
+| Recipient allowlist | ✅ (most) | ❌ not yet |
+| Limit enforced by the wallet (smart contract) | ✅ (several) | ❌ not yet (roadmap) |
+| Income statement of the agent (revenue, expenses, profit, margin, per day) | ❌ not found | ✅ |
+| Stops a purchase that would make **the sale it serves** lose money | ❌ not found | ✅ |
+| Stops a payment if the agent's **total profit** would turn negative | ❌ not found | ✅ |
+| Marks purchases **approved by the owner** apart from agent mistakes | ❌ not found | ✅ |
+
+The closest profit tool I found, the [Agentic P&L Calculator](https://github.com/ianloe/agentic-PL), models an agent workforce's P&L for planning; it does not read real payments or stop any. "Not found" means I did not find it, not that it cannot exist.
+
+The two "not yet" items are the natural next steps, and they are in the [Roadmap](#roadmap). The breaker is built to sit on top of a wallet-level guard, not to replace it.
+
 ## Example: what the circuit breaker saves (illustrative)
 
 *The numbers below are an example to show the arithmetic, not a measured result.*
@@ -272,10 +294,11 @@ It shows: revenue, expenses, net profit (PROFIT / LOSS), margin %, cumulative pr
 ## Roadmap
 
 1. Spending limit enforced by a Stellar smart account (passkey approval), not only by the agent's code.
-2. Income statement per sale and per endpoint: "this endpoint earns +42%, that one loses −18%".
-3. Burn-rate and loop detection: "at this pace, today's budget ends in 18 minutes".
-4. Approval outside the same Wi-Fi (for example a Telegram bot, which needs no public server), using the `askOwner` option.
-5. Mainnet.
+2. Recipient allowlist: the agent can only pay suppliers the owner approved.
+3. Income statement per sale and per endpoint: "this endpoint earns +42%, that one loses −18%".
+4. Burn-rate and loop detection: "at this pace, today's budget ends in 18 minutes".
+5. Approval outside the same Wi-Fi (for example a Telegram bot, which needs no public server), using the `askOwner` option.
+6. Mainnet.
 
 ## Project structure
 
