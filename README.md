@@ -3,7 +3,7 @@
 [![tests](https://github.com/xlivemore/dre-do-agente/actions/workflows/test.yml/badge.svg)](https://github.com/xlivemore/dre-do-agente/actions/workflows/test.yml)
 
 **Spending guards for AI agents already exist. They ask: "is my agent spending too much?"**
-**DRE do Agente asks a question I did not find any other tool asking: "is my agent making money?"** It reads the agent's revenue and expenses on Stellar and stops, before it happens, a payment that would make a sale lose money, even when the agent is profitable overall. See [what is different](#related-work-what-is-different).
+**DRE do Agente asks "is my agent making money?", and acts on the answer.** It reads the agent's revenue and expenses on Stellar and stops, before it happens, a payment that would make a sale lose money, even when the agent is profitable overall. Some tools report an agent's margin; I did not find one that stops a payment because of it. See [what is different](#related-work-what-is-different).
 
 **For owners and developers of AI agents that earn and spend USDC on Stellar (x402):** see whether your agent makes money, and stop a bad payment before it happens — with approval on your phone.
 
@@ -70,12 +70,12 @@ They answer **"is my agent spending too much?"**. DRE do Agente answers **"is my
 | Human approval | ✅ (most) | ✅ on the phone |
 | Recipient allowlist | ✅ (most) | ❌ not yet |
 | Limit enforced by the wallet (smart contract) | ✅ (several) | ❌ not yet (roadmap) |
-| Income statement of the agent (revenue, expenses, profit, margin, per day) | ❌ not found | ✅ |
+| Income statement of the agent (revenue, expenses, profit, margin, per day) | ❌ (Macropay reports margin, off-chain) | ✅ from the blockchain |
 | Stops a purchase that would make **the sale it serves** lose money | ❌ not found | ✅ |
 | Stops a payment if the agent's **total profit** would turn negative | ❌ not found | ✅ |
 | Marks purchases **approved by the owner** apart from agent mistakes | ❌ not found | ✅ |
 
-The closest profit tool I found, the [Agentic P&L Calculator](https://github.com/ianloe/agentic-PL), models an agent workforce's P&L for planning; it does not read real payments or stop any. "Not found" means I did not find it, not that it cannot exist.
+The closest profit tools I found only report or plan. [Macropay Agentic Margin](https://docs.macropay.ai/features/agents/margin) shows each agent's revenue, cost and margin from billing data, and its docs say margin is reporting only and never blocks a request. The [Agentic P&L Calculator](https://github.com/ianloe/agentic-PL) models an agent workforce's P&L for planning; it does not read real payments or stop any. "Not found" means I did not find it, not that it cannot exist.
 
 The two "not yet" items are the natural next steps, and they are in the [Roadmap](#roadmap). The breaker is built to sit on top of a wallet-level guard, not to replace it.
 
