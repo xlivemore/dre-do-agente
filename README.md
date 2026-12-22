@@ -68,17 +68,17 @@ If the owner approves on purpose, the dashboard marks that purchase **"approved 
 
 Agent address: `GCTPH62K6H7IEAPBAEYCLKUTUZOYPOKKMJUSY5FSXWPYYWTQ2NUHB2DH` ([open in the live dashboard](https://xlivemore.github.io/dre-do-agente/?a=GCTPH62K6H7IEAPBAEYCLKUTUZOYPOKKMJUSY5FSXWPYYWTQ2NUHB2DH)).
 
-As of 21 Dec 2026, 11:41 UTC (the same moment as the [saved demo copy](https://xlivemore.github.io/dre-do-agente/?demo=1); the live dashboard keeps changing as new tests run):
+As of 22 Dec 2026, 00:38 UTC (the same moment as the [saved demo copy](https://xlivemore.github.io/dre-do-agente/?demo=1); the live dashboard keeps changing as new tests run):
 
 ```
-REVENUE        +5.60 USDC
-EXPENSES       -3.12 USDC
-NET PROFIT     PROFIT +2.48 USDC   (margin 44.3%)
+REVENUE        +6.00 USDC
+EXPENSES       -3.71 USDC
+NET PROFIT     PROFIT +2.29 USDC   (margin 38.2%)
 ```
 
-The per-day view shows what a single total hides: **the total is green, but 20 Dec and 21 Dec are red** (LOSS −0.26 and LOSS −0.33). On each of those days the owner approved, on the phone, one 0.50 purchase for a 0.10 sale while testing the breaker.
+The per-day view shows what a single total hides: **the total is green, but 20, 21 and 22 Dec are red** (LOSS −0.26, LOSS −0.33 and LOSS −0.19, UTC days). On each of those days the owner approved, on the phone, one 0.50 purchase for a 0.10 sale while testing the breaker.
 
-Only the 21 Dec purchase carries the **"approved by the owner"** label: the breaker's decision log was added on the evening of 20 Dec, after that day's approval. We did not add the earlier one to the log afterwards.
+Only the 21 and 22 Dec purchases carry the **"approved by the owner"** label: the breaker's decision log was added on the evening of 20 Dec, after that day's approval. We did not add the earlier one to the log afterwards. The saved copy joins the decision logs of two test sessions (21 Dec morning and evening), because the log lives in the server's memory.
 
 Tested on testnet with real x402 payments: normal sale (paid), expensive purchase **denied** on the phone, **approved** on the phone, and **no answer** (blocked after 90 seconds). In every blocked case the agent's client was not charged.
 
@@ -92,6 +92,7 @@ Agent: [`GCTPH62K…NUHB2DH`](https://stellar.expert/explorer/testnet/account/GC
 | First x402 purchase: agent → supplier, data (expense) | −0.03 | [`a741758523…`](https://stellar.expert/explorer/testnet/tx/a7417585238be5886c369badd4a29989c5b0d4ea343496408a32b4419c926e2f) |
 | First x402 sale: client → agent, report (revenue) | +0.10 | [`c49e70c8c2…`](https://stellar.expert/explorer/testnet/tx/c49e70c8c236621f3425de753575b523b641abb9a09aeb98d6dcf6960d09b0eb) |
 | Expensive purchase **approved by the owner on the phone** (breaker had stopped it) | −0.50 | [`c918d48e75…`](https://stellar.expert/explorer/testnet/tx/c918d48e75ee7754e3fbf1b9cb6958799aa60136417387dbe3df8de149470b18) |
+| Same test again on 22 Dec UTC: margin-only stop, then **approved by the owner** | −0.50 | [`0bb2ec2c11…`](https://stellar.expert/explorer/testnet/tx/0bb2ec2c1179c51316ae593d40f56078cd0e165aaea2eddf1609634583e8f0db) |
 | The sale that needed it (sold at a loss, on purpose, to test) | +0.10 | [`dd41aafc9b…`](https://stellar.expert/explorer/testnet/tx/dd41aafc9b369131004e550a6414e004f3cc095d164e2ec4fb537515d39db839) |
 
 Payments the breaker **blocked** have no transaction — that is the point. They appear as a red ✕ in the [demo copy](https://xlivemore.github.io/dre-do-agente/?demo=1), saved from the agent's own log.
