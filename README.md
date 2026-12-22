@@ -9,6 +9,8 @@
 **Live dashboard (no install, works on a phone):**
 **https://xlivemore.github.io/dre-do-agente/?a=GCTPH62K6H7IEAPBAEYCLKUTUZOYPOKKMJUSY5FSXWPYYWTQ2NUHB2DH**
 
+**Hackathon submission:** https://dorahacks.io/build/55970
+
 **Demo video (1:35, English narration):** https://youtu.be/dcIS22SmdI0 — phone approval (deny / approve / no answer), dashboard and on-chain proof.
 
 Built for **Stellar Hacks: Full Orbit** (DoraHacks, December 2026). Runs on **Stellar testnet** with **Circle testnet USDC**. Everything below can be checked on the network.
